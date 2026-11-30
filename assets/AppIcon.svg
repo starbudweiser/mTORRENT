@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Flat squircle (824x824 centered in 1024x1024), no gradient, no stroke, no shadow -->
+  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="#1C1C1F"/>
+
+  <!-- Geometric flat cat head silhouette in brand cyan (#30B0C7) -->
+  <path fill="#30B0C7" d="
+    M 292 310
+    L 412 390
+    L 612 390
+    L 732 310
+    L 748 532
+    C 748 668 644 756 512 756
+    C 380 756 276 668 276 532
+    Z
+  "/>
+
+  <!-- Flat downward download/torrent arrow cutout in #1C1C1F -->
+  <path fill="#1C1C1F" d="
+    M 476 472
+    L 548 472
+    L 548 584
+    L 604 584
+    L 512 686
+    L 420 584
+    L 476 584
+    Z
+  "/>
+
+  <!-- Minimal geometric cat eyes in #F5F5F7 -->
+  <circle cx="404" cy="500" r="24" fill="#F5F5F7"/>
+  <circle cx="620" cy="500" r="24" fill="#F5F5F7"/>
+</svg>

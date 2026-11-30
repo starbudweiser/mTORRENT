@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+bin/
+dist/
+build/
+*.app
+Icon?
+maquettes/
+CLAUDE.md
+ETAT.md
+PASSATION_*.md
