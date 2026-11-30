@@ -37,7 +37,7 @@ final class TransmissionEngine {
         torrents.reduce(0) { $0 + $1.rateDownload }
     }
 
-    private let port: Int = 19091
+    private let port: Int = AppEnvironment.rpcPort
     private let rpc: TransmissionRPCClient
     private var daemonProcess: Process?
     private var terminationObserver: NSObjectProtocol?
@@ -47,8 +47,9 @@ final class TransmissionEngine {
         let savedDir = UserDefaults.standard.string(forKey: "transmission.downloadDir")
         let defaultDownloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first?.path
             ?? (NSHomeDirectory() + "/Downloads")
-        self.downloadDirectory = savedDir ?? defaultDownloads
-        self.rpc = TransmissionRPCClient(port: 19091)
+        self.downloadDirectory = savedDir
+            ?? (AppEnvironment.isDev ? defaultDownloads + "/" + AppEnvironment.name : defaultDownloads)
+        self.rpc = TransmissionRPCClient(port: AppEnvironment.rpcPort)
 
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification,
@@ -420,7 +421,7 @@ final class TransmissionEngine {
     private static func appSupportDirectory() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return base.appendingPathComponent("mTORRENT", isDirectory: true)
+        return base.appendingPathComponent(AppEnvironment.supportFolder, isDirectory: true)
     }
 
     private static func transmissionConfigDirectory() -> URL {

@@ -5,8 +5,15 @@ PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SCRATCH_DIR="/tmp/mtorrent-swift-build"
 CACHE_DIR="/tmp/swift-cache"
 # APP_DEST et VERSION sont surchargés par release.sh.
-APP_DEST="${APP_DEST:-/Users/stephan/Applications/Applications Personnelles/mTORRENT.app}"
-VERSION="${VERSION:-0.1.0}"
+# DEV=1 : édition de développement (« mTORRENT Dev.app » dans le projet : identifiant, moteur, port et dossiers séparés).
+if [[ -n "${DEV:-}" ]]; then
+  APP_NAME="mTORRENT Dev"; BUNDLE_ID="fr.stephan.mtorrent.dev"
+  APP_DEST="${APP_DEST:-$PROJECT_DIR/mTORRENT Dev.app}"; NO_REGISTER=1
+else
+  APP_NAME="mTORRENT"; BUNDLE_ID="fr.stephan.mtorrent"
+  APP_DEST="${APP_DEST:-$HOME/Applications/Applications Personnelles/mTORRENT.app}"
+fi
+VERSION="${VERSION:-1.0.0}"
 TOOLS="/Volumes/SKYRIM/TOOLS/MAC/_tools"
 
 mkdir -p "$CACHE_DIR"
@@ -17,9 +24,11 @@ TMPDIR=/tmp CLANG_MODULE_CACHE_PATH="$CACHE_DIR" SWIFT_MODULECACHE_PATH="$CACHE_
 TMPDIR=/tmp CLANG_MODULE_CACHE_PATH="$CACHE_DIR" SWIFT_MODULECACHE_PATH="$CACHE_DIR" \
   swift build -c release --product tork --package-path "$PROJECT_DIR" --scratch-path "$SCRATCH_DIR" --disable-sandbox --build-system native
 
+if [[ -z "${DEV:-}" ]]; then
 mkdir -p "$PROJECT_DIR/bin"
 cp "$SCRATCH_DIR/arm64-apple-macosx/release/tork" "$PROJECT_DIR/bin/tork"
 chmod +x "$PROJECT_DIR/bin/tork"
+fi
 
 mkdir -p "$APP_DEST/Contents/MacOS" "$APP_DEST/Contents/Resources"
 # Nouvel inode : ne pas écraser le binaire d'une instance ouverte.
@@ -27,7 +36,7 @@ rm -f "$APP_DEST/Contents/MacOS/mTORRENT"
 cp "$SCRATCH_DIR/arm64-apple-macosx/release/TorkApp" "$APP_DEST/Contents/MacOS/mTORRENT"
 chmod +x "$APP_DEST/Contents/MacOS/mTORRENT"
 
-if command -v brew >/dev/null 2>&1; then
+if [[ -z "${DEV:-}" ]] && command -v brew >/dev/null 2>&1; then
   if HOMEBREW_NO_AUTO_UPDATE=1 brew outdated --quiet transmission-cli | grep -q "transmission-cli"; then
     HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade transmission-cli
   fi
@@ -61,19 +70,28 @@ cat > "$APP_DEST/Contents/Info.plist" <<'PLIST'
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>fr.stephan.mtorrent</string>
+	<string>__ID__</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>mTORRENT</string>
+	<string>__NAME__</string>
 	<key>CFBundleDisplayName</key>
-	<string>mTORRENT</string>
+	<string>__NAME__</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>__VERSION__</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+		<string>en</string>
+		<string>es</string>
+		<string>it</string>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Starbudweiser. MIT License.</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>NSHighResolutionCapable</key>
@@ -136,7 +154,21 @@ cat > "$APP_DEST/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-sed -i '' "s/__VERSION__/$VERSION/" "$APP_DEST/Contents/Info.plist"
+sed -i '' -e "s/__VERSION__/$VERSION/" -e "s/__ID__/$BUNDLE_ID/" -e "s/__NAME__/$APP_NAME/" "$APP_DEST/Contents/Info.plist"
+# La version de développement ne prend pas les liens magnet ni les fichiers .torrent.
+if [[ -n "${DEV:-}" ]]; then
+  for key in CFBundleURLTypes CFBundleDocumentTypes UTImportedTypeDeclarations; do
+    /usr/libexec/PlistBuddy -c "Delete :$key" "$APP_DEST/Contents/Info.plist"
+  done
+fi
+
+# Licences des composants embarqués.
+LICENSES="$APP_DEST/Contents/Resources/Licenses"
+rm -rf "$LICENSES"; mkdir -p "$LICENSES"
+cp "$PROJECT_DIR/LICENSE" "$PROJECT_DIR/THIRD_PARTY.md" "$LICENSES/"
+for formula in transmission-cli libevent miniupnpc libpsl kepubify; do
+  for f in /opt/homebrew/opt/$formula/(COPYING|LICENSE|license)*(N); do cp "$f" "$LICENSES/$formula-${f:t}"; done
+done
 
 # Bibliothèques Homebrew du moteur : copiées dans l'appli, chemins réécrits (autonome, notarisable).
 FRAMEWORKS="$APP_DEST/Contents/Frameworks"

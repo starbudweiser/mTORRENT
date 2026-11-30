@@ -28,16 +28,21 @@ struct TorkApp: App {
 
     init() {
         NSApplication.shared.setActivationPolicy(.regular)
-        NSApplication.shared.activate(ignoringOtherApps: true)
+        // La version de développement et le mode `--silent` ne prennent jamais le focus.
+        if !AppEnvironment.isDev, !CommandLine.arguments.contains("--silent") {
+            NSApplication.shared.activate(ignoringOtherApps: true)
+        }
     }
 
     var body: some Scene {
-        WindowGroup("mTORRENT") {
+        WindowGroup(AppEnvironment.name) {
             ContentView(vm: viewModel)
                 .frame(minWidth: 1020, minHeight: 640)
                 .background(WindowConfigurator())
                 .preferredColorScheme(viewModel.appearance.colorScheme)
                 .onAppear {
+                    Updater.shared.isBusy = { [model = viewModel] in model.hasActiveWork }
+                    Updater.shared.start()
                     appDelegate.onOpenURLs = { urls in
                         for url in urls {
                             viewModel.handleIncomingURL(url)
@@ -54,6 +59,19 @@ struct TorkApp: App {
         .handlesExternalEvents(matching: ["*"])
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 700)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button(L10n.t("about.menu", viewModel.appLanguage)) {
+                    AboutWindow.show(viewModel.appLanguage, appearance: viewModel.appearance)
+                }
+            }
+            CommandGroup(replacing: .appSettings) {
+                Button(L10n.t("settings.menu", viewModel.appLanguage)) {
+                    SettingsWindow.show(viewModel)
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
+        }
     }
 }
 

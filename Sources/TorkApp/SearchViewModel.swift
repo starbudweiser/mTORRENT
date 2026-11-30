@@ -12,6 +12,14 @@ public enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .dark: return NSAppearance(named: .darkAqua)
+        case .light: return NSAppearance(named: .aqua)
+        case .system: return nil
+        }
+    }
+
     var colorScheme: ColorScheme? {
         switch self {
         case .dark: return .dark
@@ -468,6 +476,12 @@ final class SearchViewModel {
                 await transmission.checkForEngineUpdate()
             }
         }
+    }
+
+    /// Un traitement en cours interdit l'installation d'une mise à jour.
+    var hasActiveWork: Bool {
+        isConvertingMkvQueue || isConverting || ereader.isSending || transmission.isUpdatingEngine
+            || transmission.torrents.contains { [.check, .checkWait, .download, .downloadWait].contains($0.status) }
     }
 
     func cycleAppearance() {

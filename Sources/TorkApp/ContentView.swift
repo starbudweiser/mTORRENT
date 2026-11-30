@@ -234,6 +234,18 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     .help(vm.appearance.rawValue)
+
+                    Button {
+                        SettingsWindow.show(vm)
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 34, height: 34)
+                            .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .help(L10n.t("settings.title", vm.appLanguage))
                 }
             }
             .padding(.horizontal, 10)

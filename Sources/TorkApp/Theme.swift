@@ -4,11 +4,12 @@ import SwiftUI
 /// Design tokens for Socle — Flat Mat Design.
 enum FlatMatTheme {
     // MARK: - Brand
-    static let brandAccent = Color(nsColor: NSColor(name: nil) { appearance in
+    static let brandAccentNS = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 0.19, green: 0.69, blue: 0.78, alpha: 1) // #30b0c7
             : NSColor(srgbRed: 0x00 / 255.0, green: 0x71 / 255.0, blue: 0xe3 / 255.0, alpha: 1) // #0071e3
-    })
+    }
+    static let brandAccent = Color(nsColor: brandAccentNS)
 
     // MARK: - Surfaces (Opaque & Matte)
     /// Window background (`--chat`): #131316 (dark) / #ece3d0 (sand light)
@@ -27,11 +28,12 @@ enum FlatMatTheme {
     })
 
     /// Seated surface (`--solid` — sidebar, tool capsules): #232327 (dark) / #f7f1e3 (sand light)
-    static let solidBg = Color(nsColor: NSColor(name: nil) { appearance in
+    static let solidBgNS = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 0x23 / 255.0, green: 0x23 / 255.0, blue: 0x27 / 255.0, alpha: 1)
             : NSColor(srgbRed: 0xf7 / 255.0, green: 0xf1 / 255.0, blue: 0xe3 / 255.0, alpha: 1)
-    })
+    }
+    static let solidBg = Color(nsColor: solidBgNS)
 
     /// Floating surface (`--solid2` — sheets, popovers, toasts): #2c2c31 (dark) / #fbf7ec (sand light)
     static let floatingBg = Color(nsColor: NSColor(name: nil) { appearance in
@@ -41,11 +43,12 @@ enum FlatMatTheme {
     })
 
     // MARK: - Hairline & Fills
-    static let separator = Color(nsColor: NSColor(name: nil) { appearance in
+    static let separatorNS = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(white: 1.0, alpha: 0.09)
             : NSColor(srgbRed: 43 / 255.0, green: 38 / 255.0, blue: 25 / 255.0, alpha: 0.13)
-    })
+    }
+    static let separator = Color(nsColor: separatorNS)
 
     static let fillHover = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
@@ -59,16 +62,18 @@ enum FlatMatTheme {
     })
 
     // MARK: - Text (system labels in dark, Socle ink on sand)
-    static let text = Color(nsColor: NSColor(name: nil) { appearance in
+    static let textNS = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor.labelColor
             : NSColor(srgbRed: 0x2b / 255.0, green: 0x26 / 255.0, blue: 0x19 / 255.0, alpha: 1)
-    })
-    static let textSecondary = Color(nsColor: NSColor(name: nil) { appearance in
+    }
+    static let text = Color(nsColor: textNS)
+    static let textSecondaryNS = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor.secondaryLabelColor
             : NSColor(srgbRed: 0x5c / 255.0, green: 0x53 / 255.0, blue: 0x3d / 255.0, alpha: 1)
-    })
+    }
+    static let textSecondary = Color(nsColor: textSecondaryNS)
     static let textTertiary = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor.tertiaryLabelColor

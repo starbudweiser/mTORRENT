@@ -347,7 +347,7 @@ struct TorkCoreTests {
             "rateUpload": 50_000,
             "eta": 120,
             "peersConnected": 18,
-            "downloadDir": "/Users/stephan/Downloads",
+            "downloadDir": "/Users/demo/Downloads",
             "errorString": ""
         ]
         let parsed = TransmissionRPCClient.parseTorrent(dict)
@@ -481,5 +481,14 @@ struct TorkCoreTests {
         #expect(compatArgs.contains("aac"))
         #expect(compatArgs.contains("-ac"))
         #expect(compatArgs.contains("-sn"))
+    }
+
+    @Test("VersionCompare orders release tags")
+    func testVersionCompare() {
+        #expect(VersionCompare.isNewer("v1.0.1", than: "1.0.0"))
+        #expect(VersionCompare.isNewer("1.10", than: "1.9.9"))
+        #expect(!VersionCompare.isNewer("v1.0.0", than: "1.0.0"))
+        #expect(!VersionCompare.isNewer("1.0", than: "1.0.0"))
+        #expect(!VersionCompare.isNewer("0.9.9", than: "1.0.0"))
     }
 }
