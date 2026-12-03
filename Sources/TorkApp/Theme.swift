@@ -81,7 +81,8 @@ enum FlatMatTheme {
     })
 
     // MARK: - Semantic Status Colors
-    static let accent = Color.accentColor
+    static let accent = Color(nsColor: NSColor(name: nil) { a in
+        a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .controlAccentColor : NSColor(srgbRed: 0x03 / 255, green: 0x69 / 255, blue: 0xa1 / 255, alpha: 1) })
     static let success = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 0x30 / 255.0, green: 0xd1 / 255.0, blue: 0x58 / 255.0, alpha: 1)

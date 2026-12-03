@@ -156,7 +156,7 @@ struct ContentView: View {
                             Image(systemName: "book.pages")
                                 .font(.system(size: 12))
                                 .foregroundStyle(FlatMatTheme.brandAccent)
-                            Text("→ EPUB")
+                            Text(L10n.t("sidebar.epub", vm.appLanguage))
                                 .font(.system(size: 12, weight: .medium))
                         }
                         .frame(maxWidth: .infinity)
@@ -172,7 +172,7 @@ struct ContentView: View {
                             Image(systemName: "film.stack")
                                 .font(.system(size: 12))
                                 .foregroundStyle(FlatMatTheme.warning)
-                            Text("MKV → MP4")
+                            Text(L10n.t("sidebar.mkv", vm.appLanguage))
                                 .font(.system(size: 12, weight: .medium))
                         }
                         .frame(maxWidth: .infinity)
@@ -233,7 +233,7 @@ struct ContentView: View {
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .help(vm.appearance.rawValue)
+                    .help(L10n.t("appearance.\(vm.appearance)", vm.appLanguage))
 
                     Button {
                         SettingsWindow.show(vm)
@@ -419,7 +419,7 @@ struct ContentView: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .help("Revenir au tri par score de pertinence")
+                    .help(L10n.t("toolbar.relevance.help", vm.appLanguage))
                 }
             }
             .padding(.horizontal, 12)
@@ -514,7 +514,7 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .fixedSize(horizontal: true, vertical: false)
-            .help("Explorer les torrents par catégorie et par portail")
+            .help(L10n.t("toolbar.portals.help", vm.appLanguage))
         }
         .frame(height: 44)
     }
@@ -609,7 +609,7 @@ struct ContentView: View {
                     Image(systemName: iconForScope(vm.searchScope))
                         .font(.system(size: 28))
                         .foregroundStyle(FlatMatTheme.brandAccent)
-                    Text(vm.searchScope.rawValue)
+                    Text(L10n.scope(vm.searchScope, vm.appLanguage))
                         .font(.system(size: 18, weight: .bold))
                 }
 
@@ -974,44 +974,22 @@ struct ContentView: View {
     }
 
     private var searchingMessage: String {
+        let sources: String
         switch vm.searchScope {
-        case .all: return "Interrogation de Knaben, Torrent9, TPB, YTS et Nyaa…"
-        case .movies: return "Interrogation de Knaben, Torrent9, TPB et YTS…"
-        case .series: return "Interrogation de Knaben, Torrent9 et TPB (Séries TV)…"
-        case .documentaries: return "Interrogation de Knaben, Torrent9 et TPB (Documentaires)…"
-        case .tvShows: return "Interrogation de Knaben, Torrent9 et TPB (Émissions TV)…"
-        case .pcGames: return "Interrogation de Knaben, Torrent9 et TPB (Jeux PC)…"
-        case .macGames: return "Interrogation de Knaben, Torrent9 et TPB (Jeux Mac)…"
-        case .books: return "Interrogation de Knaben, Torrent9, TPB et Nyaa (Livres/BD/Audio)…"
+        case .all: sources = "Knaben, Torrent9, TPB, YTS, Nyaa"
+        case .movies: sources = "Knaben, Torrent9, TPB, YTS"
+        case .series, .documentaries, .tvShows, .pcGames, .macGames: sources = "Knaben, Torrent9, TPB"
+        case .books: sources = "Knaben, Torrent9, TPB, Nyaa"
         }
+        return L10n.f("search.querying", vm.appLanguage, sources)
     }
 
     private var emptyStateMessage: String {
-        if !vm.results.isEmpty {
-            return "Aucun résultat ne correspond à ce filtre."
-        }
-        switch vm.searchScope {
-        case .all:
-            return "Saisissez un titre ou un mot-clé pour lancer la recherche."
-        case .movies:
-            return "Recherche ciblée pour les films (HD, 4K/UHD, BluRay, WEB-DL…)."
-        case .series:
-            return "Recherche ciblée pour les séries TV (saisons, épisodes, HD/4K…)."
-        case .documentaries:
-            return "Recherche ciblée pour les documentaires (films et séries TV)."
-        case .tvShows:
-            return "Recherche ciblée pour les émissions TV."
-        case .pcGames:
-            return "Recherche ciblée pour les jeux PC."
-        case .macGames:
-            return "Recherche ciblée pour les jeux Mac."
-        case .books:
-            return "Recherche ciblée pour e-books, BD/comics et livres audio numériques (EPUB, PDF, CBZ, CBR, MP3, M4B…)."
-        }
+        L10n.t(vm.results.isEmpty ? "empty.\(vm.searchScope)" : "empty.filtered", vm.appLanguage)
     }
 
     private var statusSubtitle: String {
-        if vm.isSearching { return "Recherche en cours…" }
+        if vm.isSearching { return L10n.t("search.running", vm.appLanguage) }
         if vm.results.isEmpty {
             switch vm.searchScope {
             case .all: return "Knaben • Torrent9 • TPB • YTS • Nyaa"
@@ -1024,7 +1002,7 @@ struct ContentView: View {
             case .books: return "Knaben • Torrent9 • Nyaa"
             }
         }
-        return "\(vm.filteredResults.count) sur \(vm.results.count) résultats • \(vm.durationMs) ms"
+        return L10n.f("search.count", vm.appLanguage, vm.filteredResults.count, vm.results.count, vm.durationMs)
     }
 
     private func iconForScope(_ scope: SearchScope) -> String {
@@ -1087,19 +1065,21 @@ struct ContentView: View {
     }
 
     private func categoryLabel(for category: String?) -> String? {
+        let key: String
         switch category {
-        case "201", "202", "207", "209", "211": return "Film"
-        case "205", "208", "212": return "Série / TV"
-        case "401": return "Jeu PC"
-        case "402": return "Jeu Mac"
-        case "601": return "E-book"
-        case "602": return "BD / Comics"
-        case "102": return "Livre audio"
-        case "literature": return "Littérature"
-        case "anime": return "Anime"
-        case "movies": return "Films"
+        case "201", "202", "207", "209", "211": key = "movie"
+        case "205", "208", "212": key = "tv"
+        case "401": key = "pcGame"
+        case "402": key = "macGame"
+        case "601": key = "ebook"
+        case "602": key = "comics"
+        case "102": key = "audiobook"
+        case "literature": key = "literature"
+        case "anime": key = "anime"
+        case "movies": key = "movies"
         default: return nil
         }
+        return L10n.t("cat.\(key)", vm.appLanguage)
     }
 }
 
@@ -1142,7 +1122,7 @@ private struct DownloadsDrawer: View {
                     Button {
                         Task { await engine.updateEngine() }
                     } label: {
-                        Text("MàJ → \(nextVersion)")
+                        Text(L10n.f("dl.updateEngine", language, nextVersion))
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(FlatMatTheme.accent)
                             .padding(.horizontal, 8)
@@ -1252,7 +1232,7 @@ private struct DownloadsDrawer: View {
                         .truncationMode(.tail)
 
                     HStack(spacing: 6) {
-                        Text(isCompletedCleanly && torrent.status == .stopped ? "Terminé" : torrent.status.label)
+                        Text(isCompletedCleanly && torrent.status == .stopped ? L10n.t("dl.done", language) : L10n.torrentStatus(torrent.status.rawValue, language))
                             .foregroundStyle(isCompletedCleanly ? FlatMatTheme.success : (hasError ? FlatMatTheme.warning : FlatMatTheme.textSecondary))
                         Text("•")
                             .foregroundStyle(.secondary)
@@ -1311,7 +1291,7 @@ private struct DownloadsDrawer: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .help("Convertir en EPUB pour liseuse")
+                        .help(L10n.t("dl.convertEpub.help", language))
                     }
 
                     Button {
@@ -1326,7 +1306,7 @@ private struct DownloadsDrawer: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .help(torrent.status == .stopped ? "Reprendre" : "Mettre en pause")
+                    .help(L10n.t(torrent.status == .stopped ? "dl.resume" : "dl.pause", language))
 
                     Button {
                         engine.revealInFinder(torrent)
@@ -1340,7 +1320,7 @@ private struct DownloadsDrawer: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .help("Afficher dans le Finder")
+                    .help(L10n.t("action.showFinder", language))
 
                     Button {
                         engine.remove(torrent)
@@ -1354,7 +1334,7 @@ private struct DownloadsDrawer: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .help("Retirer")
+                    .help(L10n.t("dl.remove", language))
                 }
             }
 
@@ -1382,7 +1362,7 @@ private struct DownloadsDrawer: View {
                 }
                 Divider()
             }
-            Button(torrent.status == .stopped ? "▶" : "⏸") {
+            Button(L10n.t(torrent.status == .stopped ? "dl.resume" : "dl.pause", language)) {
                 engine.togglePause(torrent)
             }
             Button(L10n.t("action.showFinder", language)) {
@@ -1446,12 +1426,12 @@ private struct DoctorSheet: View {
                                 .foregroundStyle(.secondary)
                             Spacer()
                             if check.ok {
-                                Text("\(check.sampleCount) résultats")
+                                Text(L10n.f("doctor.count", vm.appLanguage, check.sampleCount))
                                     .font(.system(size: 12))
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
                             } else {
-                                Text(check.error ?? "Erreur")
+                                Text(check.error ?? L10n.t("doctor.error", vm.appLanguage))
                                     .font(.system(size: 12))
                                     .foregroundStyle(FlatMatTheme.danger)
                                     .lineLimit(1)
@@ -1493,7 +1473,7 @@ private struct EpubConverterSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Fermer")
+                    Text(L10n.t("action.close", vm.appLanguage))
                         .font(.system(size: 12.5, weight: .medium))
                         .padding(.horizontal, 14)
                         .frame(height: 30)
@@ -1513,11 +1493,11 @@ private struct EpubConverterSheet: View {
                     Image(systemName: vm.converterInputURL == nil ? "doc.badge.plus" : "checkmark.circle.fill")
                         .font(.system(size: 24))
                         .foregroundStyle(vm.converterInputURL == nil ? FlatMatTheme.brandAccent : FlatMatTheme.success)
-                    Text(vm.converterInputURL?.lastPathComponent ?? "Glisser-déposer ou choisir un fichier / dossier")
+                    Text(vm.converterInputURL?.lastPathComponent ?? L10n.t("epub.drop", vm.appLanguage))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
-                    Text("BD : CBZ, CBR, CB7, CBT, PDF, dossier d'images  •  Livres : PDF, TXT, MD, HTML, RTF, DOCX, FB2")
+                    Text(L10n.t("epub.formats", vm.appLanguage))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -1554,10 +1534,10 @@ private struct EpubConverterSheet: View {
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Titre")
+                        Text(L10n.t("epub.field.title", vm.appLanguage))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
-                        TextField("Titre du livre / BD", text: $vm.converterTitle)
+                        TextField(L10n.t("epub.field.title.placeholder", vm.appLanguage), text: $vm.converterTitle)
                             .textFieldStyle(.plain)
                             .font(.system(size: 13))
                             .padding(.horizontal, 10)
@@ -1566,10 +1546,10 @@ private struct EpubConverterSheet: View {
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Auteur")
+                        Text(L10n.t("epub.field.author", vm.appLanguage))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
-                        TextField("Inconnu", text: $vm.converterAuthor)
+                        TextField(L10n.t("epub.unknownAuthor", vm.appLanguage), text: $vm.converterAuthor)
                             .textFieldStyle(.plain)
                             .font(.system(size: 13))
                             .padding(.horizontal, 10)
@@ -1581,12 +1561,12 @@ private struct EpubConverterSheet: View {
 
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Mode de mise en page")
+                        Text(L10n.t("epub.field.mode", vm.appLanguage))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Picker("", selection: $vm.converterMode) {
                             ForEach(EpubConversionMode.allCases) { mode in
-                                Text(mode.rawValue).tag(mode)
+                                Text(L10n.epubMode(mode, vm.appLanguage)).tag(mode)
                             }
                         }
                         .labelsHidden()
@@ -1594,12 +1574,13 @@ private struct EpubConverterSheet: View {
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Langue")
+                        Text(L10n.t("epub.field.lang", vm.appLanguage))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Picker("", selection: $vm.converterLanguage) {
-                            Text("Français (fr)").tag("fr")
-                            Text("English (en)").tag("en")
+                            ForEach(AppLanguage.allCases) { lang in
+                                Text("\(lang.displayName) (\(lang.rawValue))").tag(lang.rawValue)
+                            }
                         }
                         .labelsHidden()
                         .frame(width: 140)
@@ -1607,7 +1588,7 @@ private struct EpubConverterSheet: View {
                 }
 
                 Toggle(isOn: $vm.converterGrayscale) {
-                    Text("Optimiser pour liseuse e-ink (niveaux de gris, fichier allégé)")
+                    Text(L10n.t("epub.eink", vm.appLanguage))
                         .font(.system(size: 12.5))
                 }
                 .toggleStyle(.switch)
@@ -1616,7 +1597,7 @@ private struct EpubConverterSheet: View {
 
                 if EpubConverter.isKepubifyAvailable {
                     Toggle(isOn: $vm.converterConvertToKepub) {
-                        Text("Format KEPUB (.kepub.epub) recommandé pour Kobo")
+                        Text(L10n.t("epub.kepub", vm.appLanguage))
                             .font(.system(size: 12.5))
                     }
                     .toggleStyle(.switch)
@@ -1635,21 +1616,21 @@ private struct EpubConverterSheet: View {
 
                     if let device = vm.ereader.device {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(device.model) • \(Magnet.formatBytes(device.freeBytes)) libres")
+                            Text("\(device.model) • \(L10n.f("epub.free", vm.appLanguage, Magnet.formatBytes(device.freeBytes)))")
                                 .font(.system(size: 12.5, weight: .semibold))
-                            Text("Destination : \(vm.ereader.customDestination?.path ?? device.volume.path)")
+                            Text(L10n.f("epub.destination", vm.appLanguage, vm.ereader.customDestination?.path ?? device.volume.path))
                                 .font(.system(size: 11))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
                     } else if let custom = vm.ereader.customDestination {
-                        Text("Dossier : \(custom.path)")
+                        Text(L10n.f("epub.folder", vm.appLanguage, custom.path))
                             .font(.system(size: 12.5, weight: .semibold))
                             .lineLimit(1)
                             .truncationMode(.middle)
                     } else {
-                        Text("Aucune liseuse Kobo détectée (branchez en USB)")
+                        Text(L10n.t("epub.noDevice", vm.appLanguage))
                             .font(.system(size: 12.5))
                             .foregroundStyle(.secondary)
                     }
@@ -1657,7 +1638,7 @@ private struct EpubConverterSheet: View {
                     Spacer()
 
                     if vm.ereader.customDestination != nil && vm.ereader.device != nil {
-                        Button("Défaut") {
+                        Button(L10n.t("epub.default", vm.appLanguage)) {
                             vm.ereader.clearCustomDestination()
                         }
                         .font(.system(size: 11, weight: .medium))
@@ -1667,7 +1648,7 @@ private struct EpubConverterSheet: View {
                         .buttonStyle(.plain)
                     }
 
-                    Button("Dossier liseuse…") {
+                    Button(L10n.t("epub.folderBtn", vm.appLanguage)) {
                         vm.ereader.chooseCustomDestination()
                     }
                     .font(.system(size: 11.5, weight: .medium))
@@ -1679,7 +1660,7 @@ private struct EpubConverterSheet: View {
 
                 if vm.ereader.device != nil {
                     Toggle(isOn: $vm.converterEjectAfter) {
-                        Text("Éjecter la Kobo automatiquement après l'envoi")
+                        Text(L10n.t("epub.eject", vm.appLanguage))
                             .font(.system(size: 12))
                     }
                     .toggleStyle(.switch)
@@ -1730,15 +1711,15 @@ private struct EpubConverterSheet: View {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(FlatMatTheme.success)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(res.batchOutputURLs.count > 1 ? "\(res.batchOutputURLs.count) fichiers convertis dans \(res.outputURL.lastPathComponent)/" : res.outputURL.lastPathComponent)
+                        Text(res.batchOutputURLs.count > 1 ? L10n.f("epub.batchDone", vm.appLanguage, res.batchOutputURLs.count, res.outputURL.lastPathComponent) : res.outputURL.lastPathComponent)
                             .font(.system(size: 12.5, weight: .semibold))
                             .lineLimit(1)
-                        Text("\(res.pageOrChapterCount) \(res.resolvedMode == .comicFixedLayout ? "pages" : "chapitres") • \(Magnet.formatBytes(res.outputSizeBytes))")
+                        Text(L10n.f(res.resolvedMode == .comicFixedLayout ? "epub.pages" : "epub.chapters", vm.appLanguage, res.pageOrChapterCount, Magnet.formatBytes(res.outputSizeBytes)))
                             .font(.system(size: 11.5))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Afficher dans le Finder") {
+                    Button(L10n.t("action.showFinder", vm.appLanguage)) {
                         vm.revealConvertedFile()
                     }
                     .font(.system(size: 12, weight: .medium))
@@ -1762,7 +1743,7 @@ private struct EpubConverterSheet: View {
                             if vm.ereader.isSending {
                                 ProgressView().controlSize(.mini)
                             }
-                            Text(vm.ereader.isSending ? "Envoi…" : "Envoyer sur \(vm.ereader.activeDestinationName ?? "liseuse")")
+                            Text(vm.ereader.isSending ? L10n.t("epub.sending", vm.appLanguage) : L10n.f("epub.sendTo", vm.appLanguage, vm.ereader.activeDestinationName ?? L10n.t("epub.reader", vm.appLanguage)))
                         }
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.primary)
@@ -1780,7 +1761,7 @@ private struct EpubConverterSheet: View {
                 Button {
                     vm.runConversion()
                 } label: {
-                    Text(vm.isConverting ? "Conversion…" : (vm.converterInputURL?.pathExtension.lowercased() == "epub" ? "Convertir en KEPUB" : "Convertir en EPUB"))
+                    Text(L10n.t(vm.isConverting ? "epub.converting" : (vm.converterInputURL?.pathExtension.lowercased() == "epub" ? "epub.convertKepubBtn" : "epub.convertBtn"), vm.appLanguage))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18)
@@ -1837,7 +1818,7 @@ private struct CatalogSidePanel: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(vm.isLoadingCatalog)
-                .help("Actualiser")
+                .help(L10n.t("action.refresh", vm.appLanguage))
 
                 Button {
                     vm.showCatalogPanel = false
@@ -1890,7 +1871,7 @@ private struct CatalogSidePanel: View {
                     Button {
                         vm.selectCatalogScope(scope)
                     } label: {
-                        Text(scope.rawValue)
+                        Text(L10n.scope(scope, vm.appLanguage))
                             .font(.system(size: 11.5, weight: active ? .semibold : .regular))
                             .foregroundStyle(active ? .white : .primary)
                             .padding(.horizontal, 10)
@@ -1915,7 +1896,7 @@ private struct CatalogSidePanel: View {
             if vm.isLoadingCatalog {
                 VStack(spacing: 10) {
                     ProgressView()
-                    Text("Chargement \(vm.selectedPortal.displayName) — \(vm.selectedCatalogScope.rawValue)…")
+                    Text(L10n.f("portals.loading", vm.appLanguage, vm.selectedPortal.displayName, L10n.scope(vm.selectedCatalogScope, vm.appLanguage)))
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
@@ -1930,7 +1911,7 @@ private struct CatalogSidePanel: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
-                    Button("Réessayer") {
+                    Button(L10n.t("action.retry", vm.appLanguage)) {
                         vm.loadCatalog()
                     }
                     .font(.system(size: 12, weight: .medium))
@@ -2042,7 +2023,7 @@ private struct CatalogSidePanel: View {
                     .background(FlatMatTheme.accent, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             .buttonStyle(.plain)
-            .help("Télécharger")
+            .help(L10n.t("action.download.help", vm.appLanguage))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -2144,7 +2125,7 @@ private struct TrailerPlayerOverlay: View {
                         HStack(spacing: 5) {
                             Image(systemName: "arrow.up.right.square")
                                 .font(.system(size: 11.5))
-                            Text(watchURL.host?.contains("dailymotion") == true ? "Dailymotion" : (watchURL.host?.contains("youtube") == true ? "YouTube" : "Ouvrir"))
+                            Text(watchURL.host?.contains("dailymotion") == true ? "Dailymotion" : (watchURL.host?.contains("youtube") == true ? "YouTube" : L10n.t("trailer.open", vm.appLanguage)))
                                 .font(.system(size: 12, weight: .medium))
                         }
                         .padding(.horizontal, 10)
@@ -2198,7 +2179,7 @@ private struct TrailerPlayerOverlay: View {
                         Image(systemName: "film")
                             .font(.system(size: 28))
                             .foregroundStyle(.secondary)
-                        Text("Aucune bande-annonce disponible")
+                        Text(L10n.t("trailer.unavailable", vm.appLanguage))
                             .font(.system(size: 13.5, weight: .medium))
                     }
                 }
@@ -2604,7 +2585,7 @@ private struct MkvConverterSheet: View {
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .help("Afficher dans le Finder")
+                    .help(L10n.t("action.showFinder", vm.appLanguage))
                 }
                 if item.status != .converting {
                     Button {

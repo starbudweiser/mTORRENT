@@ -10,18 +10,6 @@ public enum TransmissionStatus: Int, Sendable, Codable {
     case seedWait = 5
     case seed = 6
 
-    public var label: String {
-        switch self {
-        case .stopped: return "En pause"
-        case .checkWait: return "Vérification en attente"
-        case .check: return "Vérification…"
-        case .downloadWait: return "En file d'attente"
-        case .download: return "Téléchargement"
-        case .seedWait: return "Partage en attente"
-        case .seed: return "Terminé • Partage"
-        }
-    }
-
     public var isActive: Bool {
         self == .download || self == .check || self == .downloadWait || self == .checkWait
     }
@@ -80,13 +68,13 @@ public enum TransmissionRPCError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .invalidEndpoint:
-            return "Adresse RPC Transmission invalide"
+            return CoreL10n.t("rpc.endpoint")
         case .httpStatus(let code):
-            return "Erreur HTTP Transmission (\(code))"
+            return CoreL10n.t("rpc.http", code)
         case .rpcFailure(let msg):
             return "Transmission : \(msg)"
         case .invalidResponse:
-            return "Réponse RPC Transmission invalide"
+            return CoreL10n.t("rpc.response")
         }
     }
 }
@@ -253,7 +241,7 @@ public actor TransmissionRPCClient {
 
             let result = (json["result"] as? String) ?? ""
             if result != "success" {
-                throw TransmissionRPCError.rpcFailure(result.isEmpty ? "échec inconnu" : result)
+                throw TransmissionRPCError.rpcFailure(result.isEmpty ? CoreL10n.t("rpc.unknown") : result)
             }
             return json
         }

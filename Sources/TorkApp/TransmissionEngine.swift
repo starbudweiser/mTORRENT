@@ -83,7 +83,7 @@ final class TransmissionEngine {
         defer { isStarting = false }
 
         guard let binaryInfo = Self.locateDaemonBinary() else {
-            lastError = "Moteur Transmission introuvable"
+            lastError = L10n.t("engine.missing")
             return false
         }
         if !binaryInfo.version.isEmpty {
@@ -131,7 +131,7 @@ final class TransmissionEngine {
             }
         }
 
-        lastError = "Le moteur Transmission n'a pas répondu"
+        lastError = L10n.t("engine.noAnswer")
         return false
     }
 
@@ -249,7 +249,7 @@ final class TransmissionEngine {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
         panel.directoryURL = URL(fileURLWithPath: downloadDirectory)
-        panel.prompt = "Choisir"
+        panel.prompt = L10n.t("panel.choose")
         if panel.runModal() == .OK, let url = panel.url {
             downloadDirectory = url.path
         }
@@ -331,7 +331,7 @@ final class TransmissionEngine {
         }.value
 
         guard ok else {
-            lastError = "Échec de la mise à jour du moteur Transmission"
+            lastError = L10n.t("engine.updateFailed")
             return
         }
 

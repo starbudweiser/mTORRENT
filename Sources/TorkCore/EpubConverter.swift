@@ -26,7 +26,7 @@ public struct EpubConversionOptions: Sendable {
 
     public init(
         title: String = "",
-        author: String = "Inconnu",
+        author: String = "",
         language: String = "fr",
         mode: EpubConversionMode = .auto,
         maxImageWidth: Int = 1600,
@@ -77,15 +77,15 @@ public enum EpubConversionError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .unsupportedFormat(let ext):
-            return "Format non pris en charge : .\(ext)"
+            return CoreL10n.t("epub.unsupported", ext)
         case .archiveExtractionFailed(let detail):
-            return "Échec d'extraction de l'archive : \(detail)"
+            return CoreL10n.t("epub.extraction", detail)
         case .noContentFound:
-            return "Aucune page image ni texte exploitable trouvé dans le fichier."
+            return CoreL10n.t("epub.noContent")
         case .zipPackagingFailed(let detail):
-            return "Impossible de créer l'archive EPUB : \(detail)"
+            return CoreL10n.t("epub.packaging", detail)
         case .calibreRequired(let ext):
-            return "Le format .\(ext) nécessite Calibre (ebook-convert) pour être converti."
+            return CoreL10n.t("epub.calibre", ext)
         }
     }
 }
@@ -108,7 +108,7 @@ public enum EpubConverter {
 
     public static func convertToKepub(inputEPUB: URL, outputDirectory: URL? = nil) async throws -> URL {
         guard let tool = locateKepubify() else {
-            throw EpubConversionError.unsupportedFormat("kepubify introuvable")
+            throw EpubConversionError.unsupportedFormat(CoreL10n.t("kepubify.missing"))
         }
         return try await Task.detached(priority: .userInitiated) {
             let fm = FileManager.default
@@ -119,7 +119,7 @@ public enum EpubConverter {
             try runProcess(executable: tool, arguments: ["-o", tempOut.path, inputEPUB.path])
             guard let generated = (try? fm.contentsOfDirectory(at: tempOut, includingPropertiesForKeys: nil))?
                 .first(where: { $0.lastPathComponent.hasSuffix(".kepub.epub") }) else {
-                throw EpubConversionError.zipPackagingFailed("Fichier .kepub.epub non généré par kepubify")
+                throw EpubConversionError.zipPackagingFailed(CoreL10n.t("kepubify.noOutput"))
             }
 
             let targetDir = outputDirectory ?? inputEPUB.deletingLastPathComponent()
@@ -157,7 +157,7 @@ public enum EpubConverter {
 
         let rawTitle = options.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = rawTitle.isEmpty ? inputURL.deletingPathExtension().lastPathComponent : rawTitle
-        let author = options.author.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Inconnu" : options.author.trimmingCharacters(in: .whitespacesAndNewlines)
+        let author = options.author.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? CoreL10n.t("book.unknown", lang: options.language) : options.author.trimmingCharacters(in: .whitespacesAndNewlines)
         let destination = outputURL ?? inputURL.deletingPathExtension().appendingPathExtension("epub")
 
         if isDirectory.boolValue {
@@ -193,7 +193,7 @@ public enum EpubConverter {
                     lastMode = res.resolvedMode
                 }
 
-                onProgress?(1.0, "Conversion terminée (\(generatedURLs.count) fichiers)")
+                onProgress?(1.0, CoreL10n.t("progress.batch", generatedURLs.count))
                 return EpubConversionResult(
                     outputURL: outDir,
                     pageOrChapterCount: totalPages,
@@ -206,10 +206,10 @@ public enum EpubConverter {
 
         if calibreOnlyExtensions.contains(ext) {
             if let calibre = locateCalibreConvert() {
-                onProgress?(0.2, "Conversion via Calibre…")
+                onProgress?(0.2, CoreL10n.t("progress.calibre"))
                 try runProcess(executable: calibre, arguments: [inputURL.path, destination.path])
                 let size = (try? fm.attributesOfItem(atPath: destination.path)[.size] as? NSNumber)?.int64Value ?? 0
-                onProgress?(1.0, "Terminé")
+                onProgress?(1.0, CoreL10n.t("progress.done"))
                 return EpubConversionResult(outputURL: destination, pageOrChapterCount: 1, outputSizeBytes: size, resolvedMode: .bookReflowable)
             }
             throw EpubConversionError.calibreRequired(ext)
@@ -274,12 +274,12 @@ public enum EpubConverter {
             )
         }
 
-        onProgress?(0.92, "Empaquetage EPUB 3.0…")
+        onProgress?(0.92, CoreL10n.t("progress.packaging"))
         try writeContainerXML(to: metaInf)
         try packageEPUB(epubRoot: epubRoot, destination: destination)
 
         let size = (try? fm.attributesOfItem(atPath: destination.path)[.size] as? NSNumber)?.int64Value ?? 0
-        onProgress?(1.0, "Conversion terminée")
+        onProgress?(1.0, CoreL10n.t("progress.done"))
         return EpubConversionResult(
             outputURL: destination,
             pageOrChapterCount: count,
@@ -311,7 +311,7 @@ public enum EpubConverter {
         options: EpubConversionOptions,
         onProgress: (@Sendable (Double, String) -> Void)?
     ) throws -> Int {
-        onProgress?(0.08, "Extraction des pages…")
+        onProgress?(0.08, CoreL10n.t("progress.pages"))
         var pageFiles: [URL] = []
 
         if isDirectory {
@@ -340,7 +340,7 @@ public enum EpubConverter {
         let total = Double(pageFiles.count)
         for (idx, srcURL) in pageFiles.enumerated() {
             let progress = 0.20 + (Double(idx) / total) * 0.65
-            onProgress?(progress, "Optimisation page \(idx + 1)/\(pageFiles.count)…")
+            onProgress?(progress, CoreL10n.t("progress.optimize", idx + 1, pageFiles.count))
 
             autoreleasepool {
                 let imageFilename = String(format: "page_%04d.jpg", idx + 1)
@@ -376,12 +376,12 @@ public enum EpubConverter {
             <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="\(escapeXML(options.language))">
             <head>
               <meta charset="UTF-8" />
-              <title>\(escapeXML(title)) — Page \(page.index)</title>
+              <title>\(escapeXML(title)) — \(CoreL10n.t("book.page", lang: options.language, page.index))</title>
               <meta name="viewport" content="width=\(page.width), height=\(page.height)" />
               <link rel="stylesheet" type="text/css" href="../styles/style.css" />
             </head>
             <body>
-              <img src="../images/\(page.imageFilename)" alt="Page \(page.index)" />
+              <img src="../images/\(page.imageFilename)" alt="\(CoreL10n.t("book.page", lang: options.language, page.index))" />
             </body>
             </html>
             """
@@ -392,7 +392,7 @@ public enum EpubConverter {
         let uuid = UUID().uuidString
         let navItems = pages.prefix(50).map { page in
             let filename = String(format: "text/page_%04d.xhtml", page.index)
-            return #"<li><a href="\#(filename)">Page \#(page.index)</a></li>"#
+            return #"<li><a href="\#(filename)">\#(CoreL10n.t("book.page", lang: options.language, page.index))</a></li>"#
         }.joined(separator: "\n        ")
 
         let navXHTML = """
@@ -401,7 +401,7 @@ public enum EpubConverter {
         <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="\(escapeXML(options.language))">
         <head>
           <meta charset="UTF-8" />
-          <title>Table des matières</title>
+          <title>\(CoreL10n.t("book.toc", lang: options.language))</title>
         </head>
         <body>
           <nav epub:type="toc" id="toc">
@@ -419,7 +419,7 @@ public enum EpubConverter {
             let filename = String(format: "text/page_%04d.xhtml", page.index)
             return """
                 <navPoint id="navPoint-\(page.index)" playOrder="\(page.index)">
-                  <navLabel><text>Page \(page.index)</text></navLabel>
+                  <navLabel><text>\(CoreL10n.t("book.page", lang: options.language, page.index))</text></navLabel>
                   <content src="\(filename)" />
                 </navPoint>
             """
@@ -488,7 +488,7 @@ public enum EpubConverter {
         options: EpubConversionOptions,
         onProgress: (@Sendable (Double, String) -> Void)?
     ) throws -> Int {
-        onProgress?(0.15, "Extraction du texte…")
+        onProgress?(0.15, CoreL10n.t("progress.text"))
         let chapters = try extractChapters(from: inputURL, ext: ext, fallbackTitle: title)
         guard !chapters.isEmpty else {
             throw EpubConversionError.noContentFound
@@ -501,7 +501,7 @@ public enum EpubConverter {
         """
         try css.write(to: stylesDir.appendingPathComponent("style.css"), atomically: true, encoding: .utf8)
 
-        onProgress?(0.55, "Génération des chapitres…")
+        onProgress?(0.55, CoreL10n.t("progress.chapters"))
         for chapter in chapters {
             let bodyHTML = chapter.paragraphs.map { "<p>\(escapeXML($0))</p>" }.joined(separator: "\n  ")
             let chapterXHTML = """
@@ -535,11 +535,11 @@ public enum EpubConverter {
         <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="\(escapeXML(options.language))">
         <head>
           <meta charset="UTF-8" />
-          <title>Table des matières</title>
+          <title>\(CoreL10n.t("book.toc", lang: options.language))</title>
         </head>
         <body>
           <nav epub:type="toc" id="toc">
-            <h1>Table des matières</h1>
+            <h1>\(CoreL10n.t("book.toc", lang: options.language))</h1>
             <ol>
               \(navItems)
             </ol>
@@ -755,7 +755,7 @@ public enum EpubConverter {
                 }
             }
             if i % 5 == 0 {
-                onProgress?(0.10 + (Double(i) / Double(doc.pageCount)) * 0.12, "Rendu PDF \(i + 1)/\(doc.pageCount)…")
+                onProgress?(0.10 + (Double(i) / Double(doc.pageCount)) * 0.12, CoreL10n.t("progress.pdf", i + 1, doc.pageCount))
             }
         }
         return urls
@@ -776,7 +776,7 @@ public enum EpubConverter {
             try runProcess(executable: "/usr/bin/tar", arguments: ["-xf", inputURL.path, "-C", destination.path])
             return
         }
-        throw EpubConversionError.archiveExtractionFailed("Outil d'extraction manquant pour .\(ext)")
+        throw EpubConversionError.archiveExtractionFailed(CoreL10n.t("tool.missing", ext))
     }
 
     private static func collectImageFiles(in directory: URL) -> [URL] {

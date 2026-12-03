@@ -5,22 +5,6 @@ public enum MkvConversionMode: String, CaseIterable, Sendable, Identifiable {
     case compatible
 
     public var id: String { rawValue }
-
-    public var label: String {
-        switch self {
-        case .fast: return "Rapide (Remux)"
-        case .compatible: return "Compatibilité max"
-        }
-    }
-
-    public var description: String {
-        switch self {
-        case .fast:
-            return "Copie directe vidéo/audio sans ré-encodage (ultra-rapide, qualité identique à la source)."
-        case .compatible:
-            return "Vidéo inchangée (si H.264/HEVC), audio converti en AAC stéréo pour une lecture universelle."
-        }
-    }
 }
 
 public enum MkvSubtitleMode: String, CaseIterable, Sendable, Identifiable {
@@ -28,13 +12,6 @@ public enum MkvSubtitleMode: String, CaseIterable, Sendable, Identifiable {
     case none
 
     public var id: String { rawValue }
-
-    public var label: String {
-        switch self {
-        case .convertText: return "Sous-titres (mov_text)"
-        case .none: return "Sans sous-titres"
-        }
-    }
 }
 
 public struct MkvProbeInfo: Sendable, Equatable {
@@ -68,14 +45,14 @@ public enum MkvConverterError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .ffmpegNotFound:
-            return "ffmpeg introuvable. Installez-le via Homebrew (brew install ffmpeg)."
+            return CoreL10n.t("ffmpeg.missing")
         case .inputNotFound(let name):
-            return "Fichier introuvable : \(name)"
+            return CoreL10n.t("ffmpeg.input", name)
         case .processFailed(let code, let detail):
             let trimmed = detail.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.isEmpty ? "Échec ffmpeg (code \(code))." : "Échec ffmpeg (\(code)) : \(trimmed)"
+            return CoreL10n.t("ffmpeg.failed", code, trimmed).trimmingCharacters(in: .whitespaces)
         case .cancelled:
-            return "Conversion annulée."
+            return CoreL10n.t("ffmpeg.cancelled")
         }
     }
 }

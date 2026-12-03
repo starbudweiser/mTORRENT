@@ -59,7 +59,7 @@ public struct NyaaProvider: TorrentProvider {
         parser.shouldProcessNamespaces = true
         parser.delegate = delegate
         guard parser.parse() else {
-            throw ProviderError.invalidResponseFormat(parser.parserError?.localizedDescription ?? "XML parse error")
+            throw ProviderError.invalidResponseFormat(parser.parserError?.localizedDescription ?? CoreL10n.t("err.xml"))
         }
         return delegate.results
     }

@@ -106,7 +106,9 @@ final class SearchViewModel {
     var sortColumn: SortColumn = .score
     var sortAscending: Bool = false
     var appearance: AppAppearance = .dark
-    var appLanguage: AppLanguage = AppLanguage.systemDefault
+    var appLanguage: AppLanguage = AppLanguage.systemDefault {
+        didSet { CoreL10n.language = appLanguage.rawValue }
+    }
     var showDownloadsDrawer: Bool = false
 
     var showCatalogPanel: Bool = false
@@ -157,7 +159,7 @@ final class SearchViewModel {
     var converterInputURL: URL?
     var converterTitle: String = ""
     var converterAuthor: String = ""
-    var converterLanguage: String = "fr"
+    var converterLanguage: String = AppLanguage.systemDefault.rawValue
     var converterMode: EpubConversionMode = .auto
     var converterGrayscale: Bool = false
     var converterConvertToKepub: Bool = true
@@ -193,6 +195,10 @@ final class SearchViewModel {
     private var mkvQueueTask: Task<Void, Never>?
     private var doctorTask: Task<Void, Never>?
     private var toastTask: Task<Void, Never>?
+
+    init() {
+        CoreL10n.language = appLanguage.rawValue
+    }
 
     var filteredCatalogResults: [TorrentResult] {
         let applyQuickFilter = QuickFilter.filters(for: selectedCatalogScope).contains(quickFilter)
@@ -331,7 +337,7 @@ final class SearchViewModel {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
-        showToast("\(label) copié")
+        showToast(L10n.f("toast.copied", appLanguage, label))
     }
 
     func downloadResult(_ result: TorrentResult) {
@@ -341,9 +347,9 @@ final class SearchViewModel {
             _ = await transmission.ensureRunning()
             let ok = await transmission.addMagnet(result.magnet)
             if ok {
-                showToast("Téléchargement lancé")
+                showToast(L10n.t("toast.downloadStarted"))
             } else {
-                showToast(transmission.lastError ?? "Impossible de démarrer le téléchargement")
+                showToast(transmission.lastError ?? L10n.t("toast.downloadFailed"))
             }
         }
     }
@@ -448,7 +454,7 @@ final class SearchViewModel {
             } catch {
                 guard !Task.isCancelled else { return }
                 self.isLoadingTrailer = false
-                self.showToast("Bande-annonce introuvable")
+                self.showToast(L10n.t("toast.noTrailer"))
             }
         }
     }
@@ -512,7 +518,7 @@ final class SearchViewModel {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.init(filenameExtension: "mkv")!]
-        panel.prompt = "Ajouter à la file"
+        panel.prompt = L10n.t("panel.addToQueue")
         if panel.runModal() == .OK {
             addMkvFiles(panel.urls)
         }
@@ -524,7 +530,7 @@ final class SearchViewModel {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
-        panel.prompt = "Choisir le dossier"
+        panel.prompt = L10n.t("panel.chooseFolder")
         if panel.runModal() == .OK, let url = panel.url {
             mkvOutputFolder = url
         }
@@ -560,7 +566,7 @@ final class SearchViewModel {
             }
         }
         if added > 0 {
-            showToast("\(added) fichier\(added > 1 ? "s" : "") MKV ajouté\(added > 1 ? "s" : "")")
+            showToast(L10n.f(added > 1 ? "toast.mkvAdded.many" : "toast.mkvAdded.one", appLanguage, added))
         }
     }
 
@@ -656,7 +662,7 @@ final class SearchViewModel {
             }
             self.isConvertingMkvQueue = false
             if completedCount > 0 {
-                self.showToast("\(completedCount) fichier\(completedCount > 1 ? "s" : "") converti\(completedCount > 1 ? "s" : "") en MP4")
+                self.showToast(L10n.f(completedCount > 1 ? "toast.mkvDone.many" : "toast.mkvDone.one", self.appLanguage, completedCount))
             }
         }
     }
@@ -684,7 +690,7 @@ final class SearchViewModel {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.prompt = "Sélectionner"
+        panel.prompt = L10n.t("panel.select")
         if panel.runModal() == .OK, let url = panel.url {
             converterInputURL = url
             converterTitle = url.deletingPathExtension().lastPathComponent
@@ -699,11 +705,11 @@ final class SearchViewModel {
         conversionError = nil
         conversionResult = nil
         conversionProgress = 0.05
-        conversionStatus = "Préparation…"
+        conversionStatus = L10n.t("epub.preparing")
 
         let options = EpubConversionOptions(
             title: converterTitle,
-            author: converterAuthor.isEmpty ? "Inconnu" : converterAuthor,
+            author: converterAuthor.isEmpty ? L10n.t("epub.unknownAuthor", AppLanguage(rawValue: converterLanguage) ?? appLanguage) : converterAuthor,
             language: converterLanguage,
             mode: converterMode,
             grayscaleEInk: converterGrayscale
@@ -715,7 +721,7 @@ final class SearchViewModel {
                 let result: EpubConversionResult
                 if inputURL.pathExtension.lowercased() == "epub" {
                     self.conversionProgress = 0.4
-                    self.conversionStatus = "Conversion EPUB → KEPUB…"
+                    self.conversionStatus = L10n.t("epub.toKepub")
                     let kepubURL = try await EpubConverter.convertToKepub(inputEPUB: inputURL)
                     let size = (try? FileManager.default.attributesOfItem(atPath: kepubURL.path)[.size] as? NSNumber)?.int64Value ?? 0
                     result = EpubConversionResult(
@@ -737,7 +743,7 @@ final class SearchViewModel {
                     )
                     if self.converterConvertToKepub && EpubConverter.isKepubifyAvailable {
                         self.conversionProgress = 0.96
-                        self.conversionStatus = "Conversion KEPUB pour Kobo…"
+                        self.conversionStatus = L10n.t("epub.kepubForKobo")
                         var kepubURLs: [URL] = []
                         var totalKepubSize: Int64 = 0
                         for (i, epubURL) in epubResult.batchOutputURLs.enumerated() {
@@ -762,7 +768,7 @@ final class SearchViewModel {
                 }
                 self.conversionResult = result
                 self.isConverting = false
-                self.showToast("Fichier prêt : \(result.outputURL.lastPathComponent)")
+                self.showToast(L10n.f("toast.fileReady", self.appLanguage, result.outputURL.lastPathComponent))
             } catch {
                 self.conversionError = error.localizedDescription
                 self.isConverting = false
@@ -807,8 +813,8 @@ final class SearchViewModel {
             }
 
             if sentCount > 0 {
-                let targetName = self.ereader.activeDestinationName ?? "liseuse"
-                self.showToast(sentCount == 1 ? "Envoyé sur \(targetName)" : "\(sentCount) fichiers envoyés sur \(targetName)")
+                let targetName = self.ereader.activeDestinationName ?? L10n.t("epub.reader")
+                self.showToast(sentCount == 1 ? L10n.f("toast.sent", self.appLanguage, targetName) : L10n.f("toast.sentMany", self.appLanguage, sentCount, targetName))
             } else if let err = self.ereader.sendError {
                 self.showToast(err)
             }
@@ -827,21 +833,21 @@ final class SearchViewModel {
             transmission.showDownloadsSheet = true
             Task {
                 let ok = await transmission.addMagnet(url.absoluteString)
-                showToast(ok ? "Lien magnet ajouté aux téléchargements" : (transmission.lastError ?? "Impossible d'ajouter le magnet"))
+                showToast(ok ? L10n.t("toast.magnetAdded") : (transmission.lastError ?? L10n.t("toast.magnetFailed")))
             }
         } else if url.isFileURL, url.pathExtension.lowercased() == "torrent" {
             showDownloadsDrawer = true
             transmission.showDownloadsSheet = true
             Task {
                 let ok = await transmission.addTorrentFile(at: url)
-                showToast(ok ? "Fichier .torrent ajouté aux téléchargements" : (transmission.lastError ?? "Impossible de lire le fichier .torrent"))
+                showToast(ok ? L10n.t("toast.torrentAdded") : (transmission.lastError ?? L10n.t("toast.torrentFailed")))
             }
         }
     }
 
     func openMagnet(_ magnet: String) {
         guard let url = URL(string: magnet) else {
-            showToast("Lien magnet invalide")
+            showToast(L10n.t("toast.badMagnet"))
             return
         }
         let externalApps = NSWorkspace.shared.urlsForApplications(toOpen: url)
@@ -853,12 +859,14 @@ final class SearchViewModel {
                     if error != nil {
                         self?.copyToPasteboard(magnet, label: "Magnet")
                     } else {
-                        self?.showToast("Magnet ouvert dans \(targetApp.deletingPathExtension().lastPathComponent)")
+                        self?.showToast(L10n.f("toast.openedIn", .systemDefault, targetApp.deletingPathExtension().lastPathComponent))
                     }
                 }
             }
         } else {
-            copyToPasteboard(magnet, label: "Magnet (aucun client externe, copié)")
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(magnet, forType: .string)
+            showToast(L10n.t("toast.noClient"))
         }
     }
 

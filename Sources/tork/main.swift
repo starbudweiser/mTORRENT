@@ -1,7 +1,7 @@
 import Foundation
 import TorkCore
 
-private let appVersion = "1.0.0"
+private let appVersion = "1.0.1"
 
 private enum ANSI {
     static let reset = "\u{001B}[0m"

@@ -104,15 +104,15 @@ public enum ProviderError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .invalidURL:
-            return "Invalid request URL"
+            return CoreL10n.t("err.url")
         case .httpStatus(let code):
             return "HTTP \(code)"
         case .blocked:
-            return "Blocked by anti-bot challenge"
+            return CoreL10n.t("err.blocked")
         case .invalidResponseFormat(let detail):
-            return "Invalid response format: \(detail)"
+            return CoreL10n.t("err.format", detail)
         case .allMirrorsFailed(let detail):
-            return "All mirrors failed (\(detail))"
+            return CoreL10n.t("err.mirrors", detail)
         }
     }
 }

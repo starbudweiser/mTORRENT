@@ -8,7 +8,7 @@ enum SettingsWindow {
 
     static func show(_ viewModel: SearchViewModel) {
         if window == nil {
-            let host = NSHostingController(rootView: SettingsView(vm: viewModel))
+            let host = NSHostingController(rootView: SettingsView(vm: viewModel).tint(FlatMatTheme.accent))
             host.sizingOptions = [.preferredContentSize]
             let created = NSWindow(contentViewController: host)
             created.styleMask = [.titled, .closable, .fullSizeContentView]

@@ -74,7 +74,7 @@ public struct HTTPClient: Sendable {
 
     private func validateResponse(_ response: URLResponse, data: Data, fallbackURL: URL) throws -> URL {
         guard let http = response as? HTTPURLResponse else {
-            throw ProviderError.invalidResponseFormat("non-HTTP response")
+            throw ProviderError.invalidResponseFormat(CoreL10n.t("err.nonHTTP"))
         }
         if http.statusCode == 403 || http.statusCode == 429 || http.statusCode == 503 {
             let preview = String(data: data.prefix(512), encoding: .utf8)?.lowercased() ?? ""

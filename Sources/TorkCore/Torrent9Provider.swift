@@ -82,7 +82,7 @@ public struct Torrent9Provider: TorrentProvider {
         }
 
         guard let html = String(data: htmlData, encoding: .utf8) ?? String(data: htmlData, encoding: .isoLatin1) else {
-            throw ProviderError.invalidResponseFormat("Unable to decode Torrent9 HTML")
+            throw ProviderError.invalidResponseFormat(CoreL10n.t("err.torrent9.decode"))
         }
 
         let rows = Self.parseSearchRows(html: html, scope: scope)
@@ -143,7 +143,7 @@ public struct Torrent9Provider: TorrentProvider {
                 let (data, finalURL) = try await client.getDataAndFinalURL(from: url)
                 let html = (String(data: data, encoding: .utf8) ?? "").lowercased()
                 guard html.contains("/search_torrent/") && html.contains("torrent9") else {
-                    lastError = ProviderError.invalidResponseFormat("Not an active Torrent9 mirror")
+                    lastError = ProviderError.invalidResponseFormat(CoreL10n.t("err.torrent9.mirror"))
                     continue
                 }
                 if let scheme = finalURL.scheme?.lowercased(), scheme == "https",

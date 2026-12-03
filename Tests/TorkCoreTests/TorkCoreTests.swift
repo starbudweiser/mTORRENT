@@ -492,3 +492,11 @@ struct TorkCoreTests {
         #expect(!VersionCompare.isNewer("0.9.9", than: "1.0.0"))
     }
 }
+
+@Test func coreTextsExistInFourLanguages() {
+    for key in ["err.url", "progress.done", "book.toc", "epub.calibre"] {
+        let values = ["fr", "en", "it", "es"].map { CoreL10n.t(key, lang: $0, "x") }
+        #expect(!values.contains(key))
+    }
+    #expect(CoreL10n.t("book.page", lang: "es", 3) == "Página 3")
+}

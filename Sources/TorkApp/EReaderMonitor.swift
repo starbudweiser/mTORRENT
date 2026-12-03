@@ -71,7 +71,7 @@ final class EReaderMonitor {
         } else if let device {
             panel.directoryURL = device.volume
         }
-        panel.prompt = "Sélectionner"
+        panel.prompt = L10n.t("panel.select")
         if panel.runModal() == .OK, let url = panel.url {
             customDestination = url
             sendError = nil
@@ -121,7 +121,7 @@ final class EReaderMonitor {
             } else if let device {
                 destFolder = device.volume
             } else {
-                sendError = "Aucune liseuse ou dossier cible sélectionné."
+                sendError = L10n.t("ereader.noTarget")
                 return nil
             }
 
@@ -139,7 +139,7 @@ final class EReaderMonitor {
                 let srcSize = (try? fm.attributesOfItem(atPath: fromURL.path)[.size] as? Int64) ?? 0
                 let dstSize = (try? fm.attributesOfItem(atPath: targetURL.path)[.size] as? Int64) ?? -1
                 if srcSize != dstSize {
-                    throw EpubConversionError.zipPackagingFailed("Taille copiée incohérente sur la liseuse")
+                    throw EpubConversionError.zipPackagingFailed(L10n.t("ereader.sizeMismatch"))
                 }
             }.value
 

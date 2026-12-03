@@ -32,12 +32,13 @@ enum AppLanguage: String, CaseIterable, Identifiable {
            let lang = AppLanguage(rawValue: saved) {
             return lang
         }
-        let code = Locale.preferredLanguages.first?.prefix(2).lowercased() ?? "fr"
+        let code = Locale.preferredLanguages.first?.prefix(2).lowercased() ?? "en"
         switch code {
+        case "fr": return .french
         case "en": return .english
         case "it": return .italian
         case "es": return .spanish
-        default: return .french
+        default: return .english
         }
     }
 }
@@ -48,6 +49,13 @@ enum L10n {
             return value
         }
         return table[key]?[.french] ?? key
+    }
+
+    /// Texte dans la langue choisie, pour le code hors des vues.
+    static func t(_ key: String) -> String { t(key, .systemDefault) }
+
+    static func f(_ key: String, _ lang: AppLanguage = .systemDefault, _ args: CVarArg...) -> String {
+        String(format: t(key, lang), arguments: args)
     }
 
     static func scope(_ scope: SearchScope, _ lang: AppLanguage) -> String {
@@ -81,6 +89,14 @@ enum L10n {
         case .pdf: return "PDF"
         case .audiobook: return "Audio"
         case .comics: return t("filter.comics", lang)
+        }
+    }
+
+    static func epubMode(_ mode: EpubConversionMode, _ lang: AppLanguage) -> String {
+        switch mode {
+        case .auto: return t("epub.mode.auto", lang)
+        case .comicFixedLayout: return t("epub.mode.comic", lang)
+        case .bookReflowable: return t("epub.mode.book", lang)
         }
     }
 
@@ -119,6 +135,89 @@ enum L10n {
     }
 
     private static let table: [String: [AppLanguage: String]] = [
+        "appearance.dark": [.french: "Sombre", .english: "Dark", .italian: "Scuro", .spanish: "Oscuro"],
+        "appearance.light": [.french: "Sable", .english: "Sand", .italian: "Sabbia", .spanish: "Arena"],
+        "appearance.system": [.french: "Auto", .english: "Auto", .italian: "Auto", .spanish: "Auto"],
+        "toolbar.relevance.help": [.french: "Revenir au tri par score de pertinence", .english: "Sort by relevance score again", .italian: "Torna all'ordine per rilevanza", .spanish: "Volver a ordenar por relevancia"],
+        "toolbar.portals.help": [.french: "Explorer les torrents par catégorie et par portail", .english: "Browse torrents by category and portal", .italian: "Sfoglia i torrent per categoria e portale", .spanish: "Explorar torrents por categoría y portal"],
+        "search.querying": [.french: "Interrogation de %@…", .english: "Querying %@…", .italian: "Interrogazione di %@…", .spanish: "Consultando %@…"],
+        "search.running": [.french: "Recherche en cours…", .english: "Searching…", .italian: "Ricerca in corso…", .spanish: "Buscando…"],
+        "search.count": [.french: "%d sur %d résultats • %d ms", .english: "%d of %d results • %d ms", .italian: "%d di %d risultati • %d ms", .spanish: "%d de %d resultados • %d ms"],
+        "empty.filtered": [.french: "Aucun résultat ne correspond à ce filtre.", .english: "No result matches this filter.", .italian: "Nessun risultato per questo filtro.", .spanish: "Ningún resultado coincide con este filtro."],
+        "empty.all": [.french: "Saisissez un titre ou un mot-clé pour lancer la recherche.", .english: "Enter a title or keyword to start searching.", .italian: "Inserisci un titolo o una parola chiave per cercare.", .spanish: "Escribe un título o una palabra clave para buscar."],
+        "empty.movies": [.french: "Recherche ciblée pour les films (HD, 4K/UHD, BluRay, WEB-DL…).", .english: "Movie search (HD, 4K/UHD, BluRay, WEB-DL…).", .italian: "Ricerca di film (HD, 4K/UHD, BluRay, WEB-DL…).", .spanish: "Búsqueda de películas (HD, 4K/UHD, BluRay, WEB-DL…)."],
+        "empty.series": [.french: "Recherche ciblée pour les séries TV (saisons, épisodes, HD/4K…).", .english: "TV show search (seasons, episodes, HD/4K…).", .italian: "Ricerca di serie TV (stagioni, episodi, HD/4K…).", .spanish: "Búsqueda de series (temporadas, episodios, HD/4K…)."],
+        "empty.documentaries": [.french: "Recherche ciblée pour les documentaires (films et séries TV).", .english: "Documentary search (films and series).", .italian: "Ricerca di documentari (film e serie).", .spanish: "Búsqueda de documentales (películas y series)."],
+        "empty.tvShows": [.french: "Recherche ciblée pour les émissions TV.", .english: "TV program search.", .italian: "Ricerca di programmi TV.", .spanish: "Búsqueda de programas de TV."],
+        "empty.pcGames": [.french: "Recherche ciblée pour les jeux PC.", .english: "PC game search.", .italian: "Ricerca di giochi PC.", .spanish: "Búsqueda de juegos de PC."],
+        "empty.macGames": [.french: "Recherche ciblée pour les jeux Mac.", .english: "Mac game search.", .italian: "Ricerca di giochi Mac.", .spanish: "Búsqueda de juegos de Mac."],
+        "empty.books": [.french: "Recherche ciblée pour e-books, BD/comics et livres audio numériques (EPUB, PDF, CBZ, CBR, MP3, M4B…).", .english: "Search for e-books, comics and digital audiobooks (EPUB, PDF, CBZ, CBR, MP3, M4B…).", .italian: "Ricerca di e-book, fumetti e audiolibri (EPUB, PDF, CBZ, CBR, MP3, M4B…).", .spanish: "Búsqueda de e-books, cómics y audiolibros (EPUB, PDF, CBZ, CBR, MP3, M4B…)."],
+        "cat.movie": [.french: "Film", .english: "Movie", .italian: "Film", .spanish: "Película"],
+        "cat.tv": [.french: "Série / TV", .english: "Series / TV", .italian: "Serie / TV", .spanish: "Serie / TV"],
+        "cat.pcGame": [.french: "Jeu PC", .english: "PC game", .italian: "Gioco PC", .spanish: "Juego de PC"],
+        "cat.macGame": [.french: "Jeu Mac", .english: "Mac game", .italian: "Gioco Mac", .spanish: "Juego de Mac"],
+        "cat.ebook": [.french: "E-book", .english: "E-book", .italian: "E-book", .spanish: "E-book"],
+        "cat.comics": [.french: "BD / Comics", .english: "Comics", .italian: "Fumetti", .spanish: "Cómics"],
+        "cat.audiobook": [.french: "Livre audio", .english: "Audiobook", .italian: "Audiolibro", .spanish: "Audiolibro"],
+        "cat.literature": [.french: "Littérature", .english: "Literature", .italian: "Letteratura", .spanish: "Literatura"],
+        "cat.anime": [.french: "Anime", .english: "Anime", .italian: "Anime", .spanish: "Anime"],
+        "cat.movies": [.french: "Films", .english: "Movies", .italian: "Film", .spanish: "Películas"],
+        "dl.updateEngine": [.french: "MàJ → %@", .english: "Update → %@", .italian: "Aggiorna → %@", .spanish: "Actualizar → %@"],
+        "dl.done": [.french: "Terminé", .english: "Completed", .italian: "Completato", .spanish: "Completado"],
+        "dl.convertEpub.help": [.french: "Convertir en EPUB pour liseuse", .english: "Convert to EPUB for e-reader", .italian: "Converti in EPUB per e-reader", .spanish: "Convertir a EPUB para lector"],
+        "dl.resume": [.french: "Reprendre", .english: "Resume", .italian: "Riprendi", .spanish: "Reanudar"],
+        "dl.pause": [.french: "Mettre en pause", .english: "Pause", .italian: "Metti in pausa", .spanish: "Pausar"],
+        "dl.remove": [.french: "Retirer", .english: "Remove", .italian: "Rimuovi", .spanish: "Quitar"],
+        "action.download.help": [.french: "Télécharger", .english: "Download", .italian: "Scarica", .spanish: "Descargar"],
+        "action.refresh": [.french: "Actualiser", .english: "Refresh", .italian: "Aggiorna", .spanish: "Actualizar"],
+        "doctor.count": [.french: "%d résultats", .english: "%d results", .italian: "%d risultati", .spanish: "%d resultados"],
+        "doctor.error": [.french: "Erreur", .english: "Error", .italian: "Errore", .spanish: "Error"],
+        "epub.drop": [.french: "Glisser-déposer ou choisir un fichier / dossier", .english: "Drop or choose a file / folder", .italian: "Trascina o scegli un file / cartella", .spanish: "Arrastra o elige un archivo / carpeta"],
+        "epub.field.title.placeholder": [.french: "Titre du livre / BD", .english: "Book / comic title", .italian: "Titolo del libro / fumetto", .spanish: "Título del libro / cómic"],
+        "epub.unknownAuthor": [.french: "Inconnu", .english: "Unknown", .italian: "Sconosciuto", .spanish: "Desconocido"],
+        "epub.mode.auto": [.french: "Automatique", .english: "Automatic", .italian: "Automatico", .spanish: "Automático"],
+        "epub.mode.comic": [.french: "BD / Manga (Pages fixes)", .english: "Comic / Manga (fixed pages)", .italian: "Fumetto / Manga (pagine fisse)", .spanish: "Cómic / Manga (páginas fijas)"],
+        "epub.mode.book": [.french: "Livre (Texte fluide)", .english: "Book (reflowable text)", .italian: "Libro (testo fluido)", .spanish: "Libro (texto fluido)"],
+        "epub.free": [.french: "%@ libres", .english: "%@ free", .italian: "%@ liberi", .spanish: "%@ libres"],
+        "epub.destination": [.french: "Destination : %@", .english: "Destination: %@", .italian: "Destinazione: %@", .spanish: "Destino: %@"],
+        "epub.folder": [.french: "Dossier : %@", .english: "Folder: %@", .italian: "Cartella: %@", .spanish: "Carpeta: %@"],
+        "epub.batchDone": [.french: "%d fichiers convertis dans %@/", .english: "%d files converted in %@/", .italian: "%d file convertiti in %@/", .spanish: "%d archivos convertidos en %@/"],
+        "epub.pages": [.french: "%d pages • %@", .english: "%d pages • %@", .italian: "%d pagine • %@", .spanish: "%d páginas • %@"],
+        "epub.chapters": [.french: "%d chapitres • %@", .english: "%d chapters • %@", .italian: "%d capitoli • %@", .spanish: "%d capítulos • %@"],
+        "epub.sending": [.french: "Envoi…", .english: "Sending…", .italian: "Invio…", .spanish: "Enviando…"],
+        "epub.sendTo": [.french: "Envoyer sur %@", .english: "Send to %@", .italian: "Invia a %@", .spanish: "Enviar a %@"],
+        "epub.reader": [.french: "liseuse", .english: "e-reader", .italian: "e-reader", .spanish: "lector"],
+        "epub.preparing": [.french: "Préparation…", .english: "Preparing…", .italian: "Preparazione…", .spanish: "Preparando…"],
+        "epub.toKepub": [.french: "Conversion EPUB → KEPUB…", .english: "Converting EPUB → KEPUB…", .italian: "Conversione EPUB → KEPUB…", .spanish: "Convirtiendo EPUB → KEPUB…"],
+        "epub.kepubForKobo": [.french: "Conversion KEPUB pour Kobo…", .english: "Converting to KEPUB for Kobo…", .italian: "Conversione KEPUB per Kobo…", .spanish: "Convirtiendo a KEPUB para Kobo…"],
+        "portals.loading": [.french: "Chargement %@ · %@…", .english: "Loading %@ · %@…", .italian: "Caricamento %@ · %@…", .spanish: "Cargando %@ · %@…"],
+        "panel.select": [.french: "Sélectionner", .english: "Select", .italian: "Seleziona", .spanish: "Seleccionar"],
+        "panel.choose": [.french: "Choisir", .english: "Choose", .italian: "Scegli", .spanish: "Elegir"],
+        "panel.chooseFolder": [.french: "Choisir le dossier", .english: "Choose folder", .italian: "Scegli cartella", .spanish: "Elegir carpeta"],
+        "panel.addToQueue": [.french: "Ajouter à la file", .english: "Add to queue", .italian: "Aggiungi alla coda", .spanish: "Añadir a la cola"],
+        "toast.copied": [.french: "%@ copié", .english: "%@ copied", .italian: "%@ copiato", .spanish: "%@ copiado"],
+        "toast.noClient": [.french: "Aucun client externe : magnet copié", .english: "No external client: magnet copied", .italian: "Nessun client esterno: magnet copiato", .spanish: "Sin cliente externo: magnet copiado"],
+        "toast.downloadStarted": [.french: "Téléchargement lancé", .english: "Download started", .italian: "Download avviato", .spanish: "Descarga iniciada"],
+        "toast.downloadFailed": [.french: "Impossible de démarrer le téléchargement", .english: "Could not start the download", .italian: "Impossibile avviare il download", .spanish: "No se pudo iniciar la descarga"],
+        "toast.noTrailer": [.french: "Bande-annonce introuvable", .english: "Trailer not found", .italian: "Trailer non trovato", .spanish: "Tráiler no encontrado"],
+        "toast.mkvAdded.one": [.french: "%d fichier MKV ajouté", .english: "%d MKV file added", .italian: "%d file MKV aggiunto", .spanish: "%d archivo MKV añadido"],
+        "toast.mkvAdded.many": [.french: "%d fichiers MKV ajoutés", .english: "%d MKV files added", .italian: "%d file MKV aggiunti", .spanish: "%d archivos MKV añadidos"],
+        "toast.mkvDone.one": [.french: "%d fichier converti en MP4", .english: "%d file converted to MP4", .italian: "%d file convertito in MP4", .spanish: "%d archivo convertido a MP4"],
+        "toast.mkvDone.many": [.french: "%d fichiers convertis en MP4", .english: "%d files converted to MP4", .italian: "%d file convertiti in MP4", .spanish: "%d archivos convertidos a MP4"],
+        "toast.fileReady": [.french: "Fichier prêt : %@", .english: "File ready: %@", .italian: "File pronto: %@", .spanish: "Archivo listo: %@"],
+        "toast.sent": [.french: "Envoyé sur %@", .english: "Sent to %@", .italian: "Inviato a %@", .spanish: "Enviado a %@"],
+        "toast.sentMany": [.french: "%d fichiers envoyés sur %@", .english: "%d files sent to %@", .italian: "%d file inviati a %@", .spanish: "%d archivos enviados a %@"],
+        "toast.magnetAdded": [.french: "Lien magnet ajouté aux téléchargements", .english: "Magnet link added to downloads", .italian: "Link magnet aggiunto ai download", .spanish: "Enlace magnet añadido a las descargas"],
+        "toast.magnetFailed": [.french: "Impossible d'ajouter le magnet", .english: "Could not add the magnet", .italian: "Impossibile aggiungere il magnet", .spanish: "No se pudo añadir el magnet"],
+        "toast.torrentAdded": [.french: "Fichier .torrent ajouté aux téléchargements", .english: ".torrent file added to downloads", .italian: "File .torrent aggiunto ai download", .spanish: "Archivo .torrent añadido a las descargas"],
+        "toast.torrentFailed": [.french: "Impossible de lire le fichier .torrent", .english: "Could not read the .torrent file", .italian: "Impossibile leggere il file .torrent", .spanish: "No se pudo leer el archivo .torrent"],
+        "toast.badMagnet": [.french: "Lien magnet invalide", .english: "Invalid magnet link", .italian: "Link magnet non valido", .spanish: "Enlace magnet no válido"],
+        "toast.openedIn": [.french: "Magnet ouvert dans %@", .english: "Magnet opened in %@", .italian: "Magnet aperto in %@", .spanish: "Magnet abierto en %@"],
+        "ereader.noTarget": [.french: "Aucune liseuse ou dossier cible sélectionné.", .english: "No e-reader or target folder selected.", .italian: "Nessun e-reader o cartella di destinazione selezionati.", .spanish: "No hay lector ni carpeta de destino seleccionados."],
+        "ereader.sizeMismatch": [.french: "Taille copiée incohérente sur la liseuse", .english: "The copied size on the e-reader does not match", .italian: "La dimensione copiata sull'e-reader non corrisponde", .spanish: "El tamaño copiado en el lector no coincide"],
+        "engine.missing": [.french: "Moteur Transmission introuvable", .english: "Transmission engine not found", .italian: "Motore Transmission non trovato", .spanish: "Motor Transmission no encontrado"],
+        "engine.noAnswer": [.french: "Le moteur Transmission n'a pas répondu", .english: "The Transmission engine did not respond", .italian: "Il motore Transmission non ha risposto", .spanish: "El motor Transmission no respondió"],
+        "engine.updateFailed": [.french: "Échec de la mise à jour du moteur Transmission", .english: "Transmission engine update failed", .italian: "Aggiornamento del motore Transmission non riuscito", .spanish: "Error al actualizar el motor Transmission"],
         // Sidebar & sections
         "sidebar.sections": [
             .french: "SECTIONS", .english: "SECTIONS", .italian: "SEZIONI", .spanish: "SECCIONES"

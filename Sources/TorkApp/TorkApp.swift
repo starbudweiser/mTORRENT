@@ -36,7 +36,7 @@ struct TorkApp: App {
 
     var body: some Scene {
         WindowGroup(AppEnvironment.name) {
-            ContentView(vm: viewModel)
+            ContentView(vm: viewModel).tint(FlatMatTheme.accent)
                 .frame(minWidth: 1020, minHeight: 640)
                 .background(WindowConfigurator())
                 .preferredColorScheme(viewModel.appearance.colorScheme)
