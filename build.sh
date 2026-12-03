@@ -13,7 +13,7 @@ else
   APP_NAME="mTORRENT"; BUNDLE_ID="fr.stephan.mtorrent"
   APP_DEST="${APP_DEST:-$HOME/Applications/Applications Personnelles/mTORRENT.app}"
 fi
-VERSION="${VERSION:-1.0.1}"
+VERSION="${VERSION:-1.0.2}"
 TOOLS="/Volumes/SKYRIM/TOOLS/MAC/_tools"
 
 mkdir -p "$CACHE_DIR"
@@ -82,7 +82,7 @@ cat > "$APP_DEST/Contents/Info.plist" <<'PLIST'
 	<key>CFBundleShortVersionString</key>
 	<string>__VERSION__</string>
 	<key>CFBundleVersion</key>
-	<string>3</string>
+	<string>4</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>fr</string>
@@ -161,6 +161,10 @@ if [[ -n "${DEV:-}" ]]; then
     /usr/libexec/PlistBuddy -c "Delete :$key" "$APP_DEST/Contents/Info.plist"
   done
 fi
+
+# Police très lisible (option des réglages).
+mkdir -p "$APP_DEST/Contents/Resources/fonts"
+cp "$PROJECT_DIR/assets/fonts/"{AtkinsonHyperlegibleNext.ttf,OFL.txt} "$APP_DEST/Contents/Resources/fonts/"
 
 # Licences des composants embarqués.
 LICENSES="$APP_DEST/Contents/Resources/Licenses"

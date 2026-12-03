@@ -13,3 +13,5 @@ The app bundle ships these programs and libraries, built by Homebrew and unmodif
 | kepubify | 5.0.0 | MIT | https://github.com/pgaskin/kepubify |
 
 Their license texts are in `mTORRENT.app/Contents/Resources/Licenses`. mTORRENT is not affiliated with their authors.
+
+It also ships the Atkinson Hyperlegible Next font (SIL Open Font License 1.1, https://github.com/googlefonts/atkinson-hyperlegible-next), used by the optional highly legible font setting. License text: `Contents/Resources/fonts/OFL.txt`.

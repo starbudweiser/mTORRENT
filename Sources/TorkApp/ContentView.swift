@@ -59,7 +59,7 @@ struct ContentView: View {
         .overlay(alignment: .bottom) {
             if let toast = vm.toastMessage {
                 Text(toast)
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.app(size: 12.5, weight: .medium))
                     .foregroundStyle(.primary)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -85,25 +85,25 @@ struct ContentView: View {
 
     private var sidebarPanel: some View {
         VStack(spacing: 0) {
-            BrandTitleText(font: .system(size: 15, weight: .bold))
+            BrandTitleText(font: .app(size: 15, weight: .bold))
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
 
             // Search field (34 px, 8 px radius)
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.app(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                 TextField(searchPlaceholder, text: $vm.query)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .onSubmit { vm.search() }
                 if !vm.query.isEmpty {
                     Button {
                         vm.query = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -154,10 +154,10 @@ struct ContentView: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "book.pages")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(FlatMatTheme.brandAccent)
                             Text(L10n.t("sidebar.epub", vm.appLanguage))
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.app(size: 12, weight: .medium))
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
@@ -170,10 +170,10 @@ struct ContentView: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "film.stack")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(FlatMatTheme.warning)
                             Text(L10n.t("sidebar.mkv", vm.appLanguage))
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.app(size: 12, weight: .medium))
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
@@ -188,10 +188,10 @@ struct ContentView: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "stethoscope")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(FlatMatTheme.accent)
                             Text(L10n.t("sidebar.doctor", vm.appLanguage))
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.app(size: 12, weight: .medium))
                                 .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)
@@ -214,7 +214,7 @@ struct ContentView: View {
                         }
                     } label: {
                         Text(vm.appLanguage.shortCode)
-                            .font(.system(size: 11.5, weight: .semibold))
+                            .font(.app(size: 11.5, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: 34, height: 34)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -227,7 +227,7 @@ struct ContentView: View {
                         vm.cycleAppearance()
                     } label: {
                         Image(systemName: appearanceIcon)
-                            .font(.system(size: 12.5))
+                            .font(.app(size: 12.5))
                             .foregroundStyle(.secondary)
                             .frame(width: 34, height: 34)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -239,7 +239,7 @@ struct ContentView: View {
                         SettingsWindow.show(vm)
                     } label: {
                         Image(systemName: "gearshape")
-                            .font(.system(size: 12.5))
+                            .font(.app(size: 12.5))
                             .foregroundStyle(.secondary)
                             .frame(width: 34, height: 34)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -256,7 +256,7 @@ struct ContentView: View {
 
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.app(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
             .padding(.bottom, 4)
@@ -271,11 +271,11 @@ struct ContentView: View {
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: iconForScope(scope))
-                    .font(.system(size: 12.5))
+                    .font(.app(size: 12.5))
                     .foregroundStyle(isSelected ? FlatMatTheme.brandAccent : FlatMatTheme.textSecondary)
                     .frame(width: 16)
                 Text(L10n.scope(scope, vm.appLanguage))
-                    .font(.system(size: 13, weight: isSelected ? .medium : .regular))
+                    .font(.app(size: 13, weight: isSelected ? .medium : .regular))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Spacer()
@@ -305,12 +305,12 @@ struct ContentView: View {
                     .fill(isSelected ? FlatMatTheme.brandAccent : FlatMatTheme.textSecondary.opacity(0.45))
                     .frame(width: 7, height: 7)
                 Text(L10n.languageFilter(language, vm.appLanguage))
-                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .medium))
+                    .font(.app(size: 12.5, weight: isSelected ? .semibold : .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 if !vm.results.isEmpty {
                     Text("\(count)")
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.app(size: 10.5, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
@@ -335,17 +335,17 @@ struct ContentView: View {
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: iconForFilter(filter))
-                    .font(.system(size: 12.5))
+                    .font(.app(size: 12.5))
                     .foregroundStyle(isSelected ? .primary : .secondary)
                     .frame(width: 16)
                 Text(L10n.quickFilter(filter, vm.appLanguage))
-                    .font(.system(size: 13, weight: isSelected ? .medium : .regular))
+                    .font(.app(size: 13, weight: isSelected ? .medium : .regular))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Spacer()
                 if !vm.results.isEmpty {
                     Text("\(count)")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.app(size: 11, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
@@ -375,7 +375,7 @@ struct ContentView: View {
                             .controlSize(.small)
                     } else {
                         Image(systemName: "arrow.down")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.app(size: 11, weight: .bold))
                             .foregroundStyle(FlatMatTheme.brandAccent)
                     }
                 }
@@ -391,11 +391,11 @@ struct ContentView: View {
                             ? headerTitleForEmptyQuery
                             : vm.query
                     )
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Text(statusSubtitle)
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -409,7 +409,7 @@ struct ContentView: View {
                         vm.sortAscending = false
                     } label: {
                         Text(L10n.t("toolbar.relevance", vm.appLanguage))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.app(size: 11, weight: .medium))
                             .foregroundStyle(FlatMatTheme.accent)
                             .padding(.horizontal, 8)
                             .frame(height: 24)
@@ -432,7 +432,7 @@ struct ContentView: View {
                 vm.search()
             } label: {
                 Text(vm.isSearching ? "…" : L10n.t("toolbar.search", vm.appLanguage))
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.app(size: 12.5, weight: .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
@@ -456,12 +456,12 @@ struct ContentView: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(L10n.t("toolbar.downloads", vm.appLanguage))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     if !vm.transmission.torrents.isEmpty {
                         Text(downloadsBadgeText)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(FlatMatTheme.brandAccent)
                             .padding(.horizontal, 6)
@@ -493,10 +493,10 @@ struct ContentView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "square.stack.3d.up")
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(vm.showCatalogPanel ? FlatMatTheme.brandAccent : FlatMatTheme.textSecondary)
                     Text(L10n.t("toolbar.portals", vm.appLanguage))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                 }
@@ -573,7 +573,7 @@ struct ContentView: View {
     private var errorBanner: some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(FlatMatTheme.warning)
             Text(
                 vm.providerErrors
@@ -581,7 +581,7 @@ struct ContentView: View {
                     .map { "\($0.key) : \($0.value)" }
                     .joined(separator: "  •  ")
             )
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(.primary)
             .lineLimit(1)
             Spacer()
@@ -597,24 +597,24 @@ struct ContentView: View {
             VStack(spacing: 12) {
                 ProgressView()
                 Text(searchingMessage)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if vm.filteredResults.isEmpty {
             VStack(spacing: 12) {
                 if vm.searchScope == .all {
-                    BrandTitleText(font: .system(size: 22, weight: .bold))
+                    BrandTitleText(font: .app(size: 22, weight: .bold))
                 } else {
                     Image(systemName: iconForScope(vm.searchScope))
-                        .font(.system(size: 28))
+                        .font(.app(size: 28))
                         .foregroundStyle(FlatMatTheme.brandAccent)
                     Text(L10n.scope(vm.searchScope, vm.appLanguage))
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.app(size: 18, weight: .bold))
                 }
 
                 Text(emptyStateMessage)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 380)
@@ -626,7 +626,7 @@ struct ContentView: View {
                                 vm.applyFormatHint(fmt)
                             } label: {
                                 Text(fmt.uppercased())
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.app(size: 11, weight: .semibold))
                                     .foregroundStyle(.primary)
                                     .padding(.horizontal, 10)
                                     .frame(height: 26)
@@ -691,15 +691,15 @@ struct ContentView: View {
             HStack(spacing: 4) {
                 if alignment == .trailing, isActive {
                     Image(systemName: vm.sortAscending ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.app(size: 9, weight: .bold))
                         .foregroundStyle(FlatMatTheme.accent)
                 }
                 Text(title)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.app(size: 11, weight: .semibold))
                     .foregroundStyle(isActive ? .primary : .secondary)
                 if alignment == .leading, isActive {
                     Image(systemName: vm.sortAscending ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.app(size: 9, weight: .bold))
                         .foregroundStyle(FlatMatTheme.accent)
                 }
             }
@@ -720,11 +720,11 @@ struct ContentView: View {
                 HStack(spacing: 6) {
                     if item.trusted {
                         Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(FlatMatTheme.success)
                     }
                     Text(item.title)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle((isHovered || isSelected) ? FlatMatTheme.warning : FlatMatTheme.text)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -733,7 +733,7 @@ struct ContentView: View {
 
                     ForEach(item.tags.prefix(compact ? 1 : 2), id: \.self) { tag in
                         Text(tag)
-                            .font(.system(size: 10.5, weight: .medium))
+                            .font(.app(size: 10.5, weight: .medium))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .fixedSize(horizontal: true, vertical: false)
@@ -748,28 +748,28 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text("\(item.seeders)")
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.app(size: 12.5, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(item.seeders > 0 ? FlatMatTheme.success : FlatMatTheme.textSecondary)
                     .frame(width: 54, alignment: .trailing)
 
                 if !compact {
                     Text("\(item.leechers)")
-                        .font(.system(size: 12.5))
+                        .font(.app(size: 12.5))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .frame(width: 48, alignment: .trailing)
                 }
 
                 Text(Magnet.formatBytes(item.sizeBytes))
-                    .font(.system(size: 12.5))
+                    .font(.app(size: 12.5))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
                     .frame(width: 78, alignment: .trailing)
 
                 if !compact {
                     Text(item.sources.joined(separator: ", "))
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .frame(width: 84, alignment: .trailing)
@@ -808,11 +808,11 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title)
-                            .font(.system(size: 13.5, weight: .semibold))
+                            .font(.app(size: 13.5, weight: .semibold))
                             .textSelection(.enabled)
                         if item.trusted {
                             Label(L10n.t("inspector.verifiedSource", vm.appLanguage), systemImage: "checkmark.seal.fill")
-                                .font(.system(size: 11.5, weight: .medium))
+                                .font(.app(size: 11.5, weight: .medium))
                                 .foregroundStyle(FlatMatTheme.success)
                         }
                     }
@@ -821,7 +821,7 @@ struct ContentView: View {
                         HStack(spacing: 6) {
                             ForEach(item.tags, id: \.self) { tag in
                                 Text(tag)
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.app(size: 11, weight: .medium))
                                     .foregroundStyle(.primary)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
@@ -848,10 +848,10 @@ struct ContentView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("InfoHash")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text(item.infoHash)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.app(size: 11, design: .monospaced))
                             .foregroundStyle(.primary)
                             .textSelection(.enabled)
                     }
@@ -864,7 +864,7 @@ struct ContentView: View {
                             vm.downloadResult(item)
                         } label: {
                             Label(L10n.t("action.download", vm.appLanguage), systemImage: "arrow.down.circle")
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.app(size: 13, weight: .medium))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 34)
@@ -880,7 +880,7 @@ struct ContentView: View {
                                 vm.copyToPasteboard(item.magnet, label: "Magnet")
                             } label: {
                                 Label(L10n.t("inspector.copyMagnetShort", vm.appLanguage), systemImage: "doc.on.doc")
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.app(size: 12, weight: .medium))
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 32)
                                     .background(
@@ -894,7 +894,7 @@ struct ContentView: View {
                                 vm.openMagnet(item.magnet)
                             } label: {
                                 Label(L10n.t("inspector.extClientShort", vm.appLanguage), systemImage: "arrow.up.right.square")
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.app(size: 12, weight: .medium))
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 32)
                                     .background(
@@ -910,26 +910,26 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(item.trackers, id: \.self) { tr in
                                 Text(tr)
-                                    .font(.system(size: 11, design: .monospaced))
+                                    .font(.app(size: 11, design: .monospaced))
                                     .foregroundStyle(.secondary)
                                     .textSelection(.enabled)
                             }
                         }
                         .padding(.top, 6)
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.app(size: 12, weight: .medium))
                 }
                 .padding(14)
             }
         } else {
             VStack(spacing: 8) {
                 Image(systemName: "sidebar.right")
-                    .font(.system(size: 24))
+                    .font(.app(size: 24))
                     .foregroundStyle(.secondary)
                 Text(L10n.t("inspector.empty.title", vm.appLanguage))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                 Text(L10n.t("inspector.empty.subtitle", vm.appLanguage))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 220)
@@ -941,11 +941,11 @@ struct ContentView: View {
     private func detailRow(_ label: String, value: String, color: Color = FlatMatTheme.text) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(.secondary)
             Spacer()
             Text(value)
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.app(size: 12.5, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(color)
         }
@@ -1095,11 +1095,11 @@ private struct DownloadsDrawer: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Text("\(L10n.t("toolbar.downloads", language)) (\(engine.torrents.count))")
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.app(size: 12.5, weight: .semibold))
 
                 if engine.totalDownloadRate > 0 {
                     Text("• ↓ \(Magnet.formatBytes(engine.totalDownloadRate))/s")
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .monospacedDigit()
                         .foregroundStyle(FlatMatTheme.brandAccent)
                 }
@@ -1107,7 +1107,7 @@ private struct DownloadsDrawer: View {
                 Spacer()
 
                 Text(engine.engineVersion.isEmpty || engine.engineVersion == "0" ? "Transmission" : "Transmission \(engine.engineVersion)")
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
 
@@ -1115,7 +1115,7 @@ private struct DownloadsDrawer: View {
                     HStack(spacing: 5) {
                         ProgressView().controlSize(.mini)
                         Text(L10n.t("dl.updating", language))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(.secondary)
                     }
                 } else if let nextVersion = engine.availableEngineUpdate {
@@ -1123,7 +1123,7 @@ private struct DownloadsDrawer: View {
                         Task { await engine.updateEngine() }
                     } label: {
                         Text(L10n.f("dl.updateEngine", language, nextVersion))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.app(size: 11, weight: .medium))
                             .foregroundStyle(FlatMatTheme.accent)
                             .padding(.horizontal, 8)
                             .frame(height: 24)
@@ -1140,9 +1140,9 @@ private struct DownloadsDrawer: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "folder")
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                         Text(URL(fileURLWithPath: engine.downloadDirectory).lastPathComponent)
-                            .font(.system(size: 11.5, weight: .medium))
+                            .font(.app(size: 11.5, weight: .medium))
                             .lineLimit(1)
                     }
                     .padding(.horizontal, 9)
@@ -1157,7 +1157,7 @@ private struct DownloadsDrawer: View {
 
                 Button(action: onClose) {
                     Text(L10n.t("action.hide", language))
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.app(size: 11.5, weight: .medium))
                         .padding(.horizontal, 9)
                         .frame(height: 24)
                         .background(
@@ -1177,10 +1177,10 @@ private struct DownloadsDrawer: View {
             if let err = engine.lastError {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(FlatMatTheme.warning)
                     Text(err)
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .lineLimit(1)
                     Spacer()
                 }
@@ -1192,9 +1192,9 @@ private struct DownloadsDrawer: View {
             if engine.torrents.isEmpty {
                 VStack(spacing: 6) {
                     Text(L10n.t("dl.empty.title", language))
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.app(size: 12.5, weight: .medium))
                     Text(L10n.t("dl.empty.subtitle", language))
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1227,7 +1227,7 @@ private struct DownloadsDrawer: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(torrent.name)
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.app(size: 12.5, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.tail)
 
@@ -1269,7 +1269,7 @@ private struct DownloadsDrawer: View {
                                 .lineLimit(1)
                         }
                     }
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                 }
 
                 Spacer()
@@ -1281,7 +1281,7 @@ private struct DownloadsDrawer: View {
                             onConvert(target)
                         } label: {
                             Text("EPUB")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(.app(size: 10, weight: .semibold))
                                 .foregroundStyle(FlatMatTheme.brandAccent)
                                 .padding(.horizontal, 7)
                                 .frame(height: 26)
@@ -1298,7 +1298,7 @@ private struct DownloadsDrawer: View {
                         engine.togglePause(torrent)
                     } label: {
                         Image(systemName: torrent.status == .stopped ? "play.fill" : "pause.fill")
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .frame(width: 26, height: 26)
                             .background(
                                 FlatMatTheme.fillHover,
@@ -1312,7 +1312,7 @@ private struct DownloadsDrawer: View {
                         engine.revealInFinder(torrent)
                     } label: {
                         Image(systemName: "folder")
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .frame(width: 26, height: 26)
                             .background(
                                 FlatMatTheme.fillHover,
@@ -1326,7 +1326,7 @@ private struct DownloadsDrawer: View {
                         engine.remove(torrent)
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.app(size: 11, weight: .medium))
                             .frame(width: 26, height: 26)
                             .background(
                                 FlatMatTheme.fillHover,
@@ -1386,13 +1386,13 @@ private struct DoctorSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text(L10n.t("doctor.title", vm.appLanguage))
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.app(size: 19, weight: .bold))
                 Spacer()
                 Button {
                     dismiss()
                 } label: {
                     Text(L10n.t("action.close", vm.appLanguage))
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.app(size: 12.5, weight: .medium))
                         .padding(.horizontal, 14)
                         .frame(height: 30)
                         .background(
@@ -1407,7 +1407,7 @@ private struct DoctorSheet: View {
                 HStack(spacing: 10) {
                     ProgressView()
                     Text(L10n.t("doctor.checking", vm.appLanguage))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 20)
@@ -1418,21 +1418,21 @@ private struct DoctorSheet: View {
                             Image(systemName: check.ok ? "checkmark.circle.fill" : "xmark.circle.fill")
                                 .foregroundStyle(check.ok ? FlatMatTheme.success : FlatMatTheme.danger)
                             Text(check.provider)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.app(size: 13, weight: .semibold))
                                 .frame(width: 72, alignment: .leading)
                             Text("\(check.latencyMs) ms")
-                                .font(.system(size: 12.5))
+                                .font(.app(size: 12.5))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                             Spacer()
                             if check.ok {
                                 Text(L10n.f("doctor.count", vm.appLanguage, check.sampleCount))
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
                             } else {
                                 Text(check.error ?? L10n.t("doctor.error", vm.appLanguage))
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(FlatMatTheme.danger)
                                     .lineLimit(1)
                             }
@@ -1468,13 +1468,13 @@ private struct EpubConverterSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text(L10n.t("epub.title", vm.appLanguage))
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.app(size: 18, weight: .bold))
                 Spacer()
                 Button {
                     dismiss()
                 } label: {
                     Text(L10n.t("action.close", vm.appLanguage))
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.app(size: 12.5, weight: .medium))
                         .padding(.horizontal, 14)
                         .frame(height: 30)
                         .background(
@@ -1491,14 +1491,14 @@ private struct EpubConverterSheet: View {
             } label: {
                 VStack(spacing: 8) {
                     Image(systemName: vm.converterInputURL == nil ? "doc.badge.plus" : "checkmark.circle.fill")
-                        .font(.system(size: 24))
+                        .font(.app(size: 24))
                         .foregroundStyle(vm.converterInputURL == nil ? FlatMatTheme.brandAccent : FlatMatTheme.success)
                     Text(vm.converterInputURL?.lastPathComponent ?? L10n.t("epub.drop", vm.appLanguage))
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     Text(L10n.t("epub.formats", vm.appLanguage))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
@@ -1535,11 +1535,11 @@ private struct EpubConverterSheet: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("epub.field.title", vm.appLanguage))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         TextField(L10n.t("epub.field.title.placeholder", vm.appLanguage), text: $vm.converterTitle)
                             .textFieldStyle(.plain)
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .padding(.horizontal, 10)
                             .frame(height: 32)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -1547,11 +1547,11 @@ private struct EpubConverterSheet: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("epub.field.author", vm.appLanguage))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         TextField(L10n.t("epub.unknownAuthor", vm.appLanguage), text: $vm.converterAuthor)
                             .textFieldStyle(.plain)
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .padding(.horizontal, 10)
                             .frame(height: 32)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -1562,7 +1562,7 @@ private struct EpubConverterSheet: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("epub.field.mode", vm.appLanguage))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Picker("", selection: $vm.converterMode) {
                             ForEach(EpubConversionMode.allCases) { mode in
@@ -1575,7 +1575,7 @@ private struct EpubConverterSheet: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("epub.field.lang", vm.appLanguage))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Picker("", selection: $vm.converterLanguage) {
                             ForEach(AppLanguage.allCases) { lang in
@@ -1589,7 +1589,7 @@ private struct EpubConverterSheet: View {
 
                 Toggle(isOn: $vm.converterGrayscale) {
                     Text(L10n.t("epub.eink", vm.appLanguage))
-                        .font(.system(size: 12.5))
+                        .font(.app(size: 12.5))
                 }
                 .toggleStyle(.switch)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1598,7 +1598,7 @@ private struct EpubConverterSheet: View {
                 if EpubConverter.isKepubifyAvailable {
                     Toggle(isOn: $vm.converterConvertToKepub) {
                         Text(L10n.t("epub.kepub", vm.appLanguage))
-                            .font(.system(size: 12.5))
+                            .font(.app(size: 12.5))
                     }
                     .toggleStyle(.switch)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1617,21 +1617,21 @@ private struct EpubConverterSheet: View {
                     if let device = vm.ereader.device {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(device.model) • \(L10n.f("epub.free", vm.appLanguage, Magnet.formatBytes(device.freeBytes)))")
-                                .font(.system(size: 12.5, weight: .semibold))
+                                .font(.app(size: 12.5, weight: .semibold))
                             Text(L10n.f("epub.destination", vm.appLanguage, vm.ereader.customDestination?.path ?? device.volume.path))
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
                     } else if let custom = vm.ereader.customDestination {
                         Text(L10n.f("epub.folder", vm.appLanguage, custom.path))
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.app(size: 12.5, weight: .semibold))
                             .lineLimit(1)
                             .truncationMode(.middle)
                     } else {
                         Text(L10n.t("epub.noDevice", vm.appLanguage))
-                            .font(.system(size: 12.5))
+                            .font(.app(size: 12.5))
                             .foregroundStyle(.secondary)
                     }
 
@@ -1641,7 +1641,7 @@ private struct EpubConverterSheet: View {
                         Button(L10n.t("epub.default", vm.appLanguage)) {
                             vm.ereader.clearCustomDestination()
                         }
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.app(size: 11, weight: .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 26)
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1651,7 +1651,7 @@ private struct EpubConverterSheet: View {
                     Button(L10n.t("epub.folderBtn", vm.appLanguage)) {
                         vm.ereader.chooseCustomDestination()
                     }
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.app(size: 11.5, weight: .medium))
                     .padding(.horizontal, 10)
                     .frame(height: 26)
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1661,14 +1661,14 @@ private struct EpubConverterSheet: View {
                 if vm.ereader.device != nil {
                     Toggle(isOn: $vm.converterEjectAfter) {
                         Text(L10n.t("epub.eject", vm.appLanguage))
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                     }
                     .toggleStyle(.switch)
                 }
 
                 if let err = vm.ereader.sendError {
                     Text(err)
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(FlatMatTheme.danger)
                 }
             }
@@ -1679,11 +1679,11 @@ private struct EpubConverterSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(vm.conversionStatus)
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(.secondary)
                         Spacer()
                         Text("\(Int(vm.conversionProgress * 100))%")
-                            .font(.system(size: 11.5, weight: .medium))
+                            .font(.app(size: 11.5, weight: .medium))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -1702,7 +1702,7 @@ private struct EpubConverterSheet: View {
 
             if let err = vm.conversionError {
                 Text(err)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(FlatMatTheme.danger)
             }
 
@@ -1712,17 +1712,17 @@ private struct EpubConverterSheet: View {
                         .foregroundStyle(FlatMatTheme.success)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(res.batchOutputURLs.count > 1 ? L10n.f("epub.batchDone", vm.appLanguage, res.batchOutputURLs.count, res.outputURL.lastPathComponent) : res.outputURL.lastPathComponent)
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.app(size: 12.5, weight: .semibold))
                             .lineLimit(1)
                         Text(L10n.f(res.resolvedMode == .comicFixedLayout ? "epub.pages" : "epub.chapters", vm.appLanguage, res.pageOrChapterCount, Magnet.formatBytes(res.outputSizeBytes)))
-                            .font(.system(size: 11.5))
+                            .font(.app(size: 11.5))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button(L10n.t("action.showFinder", vm.appLanguage)) {
                         vm.revealConvertedFile()
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.app(size: 12, weight: .medium))
                     .padding(.horizontal, 10)
                     .frame(height: 28)
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1745,7 +1745,7 @@ private struct EpubConverterSheet: View {
                             }
                             Text(vm.ereader.isSending ? L10n.t("epub.sending", vm.appLanguage) : L10n.f("epub.sendTo", vm.appLanguage, vm.ereader.activeDestinationName ?? L10n.t("epub.reader", vm.appLanguage)))
                         }
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(.primary)
                         .padding(.horizontal, 14)
                         .frame(height: 34)
@@ -1762,7 +1762,7 @@ private struct EpubConverterSheet: View {
                     vm.runConversion()
                 } label: {
                     Text(L10n.t(vm.isConverting ? "epub.converting" : (vm.converterInputURL?.pathExtension.lowercased() == "epub" ? "epub.convertKepubBtn" : "epub.convertBtn"), vm.appLanguage))
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18)
                         .frame(height: 34)
@@ -1795,16 +1795,16 @@ private struct CatalogSidePanel: View {
             // Header
             HStack(spacing: 8) {
                 Image(systemName: "square.stack.3d.up")
-                    .font(.system(size: 12.5))
+                    .font(.app(size: 12.5))
                     .foregroundStyle(FlatMatTheme.brandAccent)
                 Text(L10n.t("portals.title", vm.appLanguage))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 4)
                 if !vm.isLoadingCatalog && !vm.filteredCatalogResults.isEmpty {
                     Text("\(vm.filteredCatalogResults.count) • \(vm.catalogDurationMs) ms")
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
@@ -1812,7 +1812,7 @@ private struct CatalogSidePanel: View {
                     vm.loadCatalog()
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .frame(width: 26, height: 26)
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }
@@ -1824,7 +1824,7 @@ private struct CatalogSidePanel: View {
                     vm.showCatalogPanel = false
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.app(size: 11, weight: .medium))
                         .frame(width: 26, height: 26)
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }
@@ -1845,7 +1845,7 @@ private struct CatalogSidePanel: View {
                         vm.selectPortal(portal)
                     } label: {
                         Text(portal.displayName)
-                            .font(.system(size: 11, weight: active ? .semibold : .medium))
+                            .font(.app(size: 11, weight: active ? .semibold : .medium))
                             .foregroundStyle(active ? .primary : .secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -1872,7 +1872,7 @@ private struct CatalogSidePanel: View {
                         vm.selectCatalogScope(scope)
                     } label: {
                         Text(L10n.scope(scope, vm.appLanguage))
-                            .font(.system(size: 11.5, weight: active ? .semibold : .regular))
+                            .font(.app(size: 11.5, weight: active ? .semibold : .regular))
                             .foregroundStyle(active ? .white : .primary)
                             .padding(.horizontal, 10)
                             .frame(height: 26)
@@ -1897,24 +1897,24 @@ private struct CatalogSidePanel: View {
                 VStack(spacing: 10) {
                     ProgressView()
                     Text(L10n.f("portals.loading", vm.appLanguage, vm.selectedPortal.displayName, L10n.scope(vm.selectedCatalogScope, vm.appLanguage)))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let err = vm.catalogError, vm.filteredCatalogResults.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: 22))
+                        .font(.app(size: 22))
                         .foregroundStyle(FlatMatTheme.warning)
                     Text(err)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
                     Button(L10n.t("action.retry", vm.appLanguage)) {
                         vm.loadCatalog()
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.app(size: 12, weight: .medium))
                     .padding(.horizontal, 12)
                     .frame(height: 28)
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1924,9 +1924,9 @@ private struct CatalogSidePanel: View {
             } else if vm.filteredCatalogResults.isEmpty {
                 VStack(spacing: 6) {
                     Text(L10n.t("portals.empty.title", vm.appLanguage))
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.app(size: 13, weight: .medium))
                     Text(L10n.t("portals.empty.subtitle", vm.appLanguage))
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
@@ -1948,7 +1948,7 @@ private struct CatalogSidePanel: View {
                                         ProgressView().controlSize(.small)
                                     }
                                     Text(vm.isLoadingMoreCatalog ? "…" : L10n.t("portals.more", vm.appLanguage))
-                                        .font(.system(size: 12, weight: .medium))
+                                        .font(.app(size: 12, weight: .medium))
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 32)
@@ -1978,7 +1978,7 @@ private struct CatalogSidePanel: View {
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.system(size: 12.5, weight: (isHovered || isSelected) ? .semibold : .medium))
+                    .font(.app(size: 12.5, weight: (isHovered || isSelected) ? .semibold : .medium))
                     .foregroundStyle((isHovered || isSelected) ? FlatMatTheme.warning : FlatMatTheme.text)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -1986,19 +1986,19 @@ private struct CatalogSidePanel: View {
 
                 HStack(spacing: 6) {
                     Text("▲ \(item.seeders)")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.app(size: 11, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(item.seeders > 0 ? FlatMatTheme.success : FlatMatTheme.textSecondary)
                     Text("•")
                         .foregroundStyle(.secondary)
                     Text(Magnet.formatBytes(item.sizeBytes))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
 
                     ForEach(item.tags.prefix(2), id: \.self) { tag in
                         Text(tag)
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.app(size: 10, weight: .medium))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .fixedSize(horizontal: true, vertical: false)
@@ -2017,7 +2017,7 @@ private struct CatalogSidePanel: View {
                 vm.downloadResult(item)
             } label: {
                 Image(systemName: "arrow.down")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.app(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 26, height: 26)
                     .background(FlatMatTheme.accent, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -2108,11 +2108,11 @@ private struct TrailerPlayerOverlay: View {
                 Spacer().frame(width: 72)
 
                 Image(systemName: "play.rectangle.fill")
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(FlatMatTheme.warning)
 
                 Text("\(L10n.t("trailer.titlePrefix", vm.appLanguage)) • \(vm.trailerTitle)")
-                    .font(.system(size: 13.5, weight: .semibold))
+                    .font(.app(size: 13.5, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
 
@@ -2124,9 +2124,9 @@ private struct TrailerPlayerOverlay: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "arrow.up.right.square")
-                                .font(.system(size: 11.5))
+                                .font(.app(size: 11.5))
                             Text(watchURL.host?.contains("dailymotion") == true ? "Dailymotion" : (watchURL.host?.contains("youtube") == true ? "YouTube" : L10n.t("trailer.open", vm.appLanguage)))
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.app(size: 12, weight: .medium))
                         }
                         .padding(.horizontal, 10)
                         .frame(height: 28)
@@ -2140,9 +2140,9 @@ private struct TrailerPlayerOverlay: View {
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                         Text(L10n.t("action.close", vm.appLanguage))
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.app(size: 12, weight: .medium))
                     }
                     .padding(.horizontal, 12)
                     .frame(height: 28)
@@ -2167,7 +2167,7 @@ private struct TrailerPlayerOverlay: View {
                     VStack(spacing: 10) {
                         ProgressView()
                         Text(L10n.t("trailer.searching", vm.appLanguage))
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(.secondary)
                     }
                 } else if let streamURL = vm.trailerStreamURL {
@@ -2177,10 +2177,10 @@ private struct TrailerPlayerOverlay: View {
                 } else {
                     VStack(spacing: 8) {
                         Image(systemName: "film")
-                            .font(.system(size: 28))
+                            .font(.app(size: 28))
                             .foregroundStyle(.secondary)
                         Text(L10n.t("trailer.unavailable", vm.appLanguage))
-                            .font(.system(size: 13.5, weight: .medium))
+                            .font(.app(size: 13.5, weight: .medium))
                     }
                 }
             }
@@ -2313,13 +2313,13 @@ private struct MkvConverterSheet: View {
         VStack(spacing: 0) {
             HStack {
                 Image(systemName: "film.stack")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.app(size: 16, weight: .semibold))
                     .foregroundStyle(FlatMatTheme.warning)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("mkv.title", vm.appLanguage))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                     Text(L10n.t("mkv.subtitle", vm.appLanguage))
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -2337,7 +2337,7 @@ private struct MkvConverterSheet: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("mkv.mode.label", vm.appLanguage))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Picker("", selection: $vm.mkvMode) {
                             ForEach(MkvConversionMode.allCases) { mode in
@@ -2351,7 +2351,7 @@ private struct MkvConverterSheet: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("mkv.sub.label", vm.appLanguage))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Picker("", selection: $vm.mkvSubtitleMode) {
                             ForEach(MkvSubtitleMode.allCases) { subMode in
@@ -2365,15 +2365,15 @@ private struct MkvConverterSheet: View {
                 }
 
                 Text(L10n.mkvModeDesc(vm.mkvMode, vm.appLanguage))
-                    .font(.system(size: 11.5))
+                    .font(.app(size: 11.5))
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 8) {
                     Text(L10n.t("mkv.outFolder", vm.appLanguage))
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                     Text(vm.mkvOutputFolder?.path ?? L10n.t("mkv.sameFolder", vm.appLanguage))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer()
@@ -2382,7 +2382,7 @@ private struct MkvConverterSheet: View {
                             vm.mkvOutputFolder = nil
                         }
                         .buttonStyle(.plain)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.app(size: 11.5, weight: .medium))
                         .padding(.horizontal, 8)
                         .frame(height: 24)
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -2391,7 +2391,7 @@ private struct MkvConverterSheet: View {
                         vm.pickMkvOutputFolder()
                     }
                     .buttonStyle(.plain)
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.app(size: 11.5, weight: .medium))
                     .padding(.horizontal, 10)
                     .frame(height: 24)
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -2399,17 +2399,17 @@ private struct MkvConverterSheet: View {
 
                 Toggle(L10n.t("mkv.deleteSource", vm.appLanguage), isOn: $vm.mkvDeleteSourceAfterConversion)
                     .toggleStyle(.checkbox)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .disabled(vm.isConvertingMkvQueue)
 
                 // Queue container with drag & drop
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
                         Text("\(L10n.t("mkv.queue", vm.appLanguage)) (\(vm.mkvQueue.count))")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                         if completedCount > 0 {
                             Text("• \(completedCount) \(L10n.t("mkv.done", vm.appLanguage))")
-                                .font(.system(size: 11.5))
+                                .font(.app(size: 11.5))
                                 .foregroundStyle(FlatMatTheme.success)
                         }
                         Spacer()
@@ -2418,7 +2418,7 @@ private struct MkvConverterSheet: View {
                                 vm.clearCompletedMkvItems()
                             }
                             .buttonStyle(.plain)
-                            .font(.system(size: 11.5))
+                            .font(.app(size: 11.5))
                             .foregroundStyle(.secondary)
                         }
                         if !vm.mkvQueue.isEmpty && !vm.isConvertingMkvQueue {
@@ -2426,7 +2426,7 @@ private struct MkvConverterSheet: View {
                                 vm.clearAllMkvItems()
                             }
                             .buttonStyle(.plain)
-                            .font(.system(size: 11.5))
+                            .font(.app(size: 11.5))
                             .foregroundStyle(.secondary)
                         }
                         Button {
@@ -2434,9 +2434,9 @@ private struct MkvConverterSheet: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "plus")
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.app(size: 11, weight: .semibold))
                                 Text(L10n.t("mkv.addFiles", vm.appLanguage))
-                                    .font(.system(size: 11.5, weight: .medium))
+                                    .font(.app(size: 11.5, weight: .medium))
                             }
                             .padding(.horizontal, 10)
                             .frame(height: 26)
@@ -2452,12 +2452,12 @@ private struct MkvConverterSheet: View {
                     if vm.mkvQueue.isEmpty {
                         VStack(spacing: 8) {
                             Image(systemName: "arrow.down.doc")
-                                .font(.system(size: 26))
+                                .font(.app(size: 26))
                                 .foregroundStyle(.secondary)
                             Text(L10n.t("mkv.dropTitle", vm.appLanguage))
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.app(size: 13, weight: .medium))
                             Text(L10n.t("mkv.dropSubtitle", vm.appLanguage))
-                                .font(.system(size: 11.5))
+                                .font(.app(size: 11.5))
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -2503,11 +2503,11 @@ private struct MkvConverterSheet: View {
             HStack {
                 if MkvConverter.locateBinary("ffmpeg") == nil {
                     Label(L10n.t("mkv.ffmpegMissing", vm.appLanguage), systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(FlatMatTheme.warning)
                 } else {
                     Text(L10n.t("mkv.losslessNote", vm.appLanguage))
-                        .font(.system(size: 11.5))
+                        .font(.app(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -2516,7 +2516,7 @@ private struct MkvConverterSheet: View {
                         vm.cancelMkvQueue()
                     } label: {
                         Text(L10n.t("mkv.stopQueue", vm.appLanguage))
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.app(size: 12.5, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
                             .frame(height: 32)
@@ -2528,7 +2528,7 @@ private struct MkvConverterSheet: View {
                         vm.startMkvQueue()
                     } label: {
                         Text(pendingCount > 0 ? "\(L10n.t("mkv.convert", vm.appLanguage)) (\(pendingCount))" : L10n.t("mkv.convert", vm.appLanguage))
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.app(size: 12.5, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 18)
                             .frame(height: 32)
@@ -2554,17 +2554,17 @@ private struct MkvConverterSheet: View {
                 statusIcon(for: item.status)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.inputURL.lastPathComponent)
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.app(size: 12.5, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if case .failed(let msg) = item.status {
                         Text(msg)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(FlatMatTheme.danger)
                             .lineLimit(1)
                     } else if let out = item.outputURL {
                         Text("→ \(out.lastPathComponent)")
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(FlatMatTheme.success)
                             .lineLimit(1)
                     }
@@ -2572,7 +2572,7 @@ private struct MkvConverterSheet: View {
                 Spacer()
                 if item.status == .converting {
                     Text("\(Int((item.progress * 100).rounded()))%")
-                        .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                        .font(.app(size: 11.5, weight: .semibold).monospacedDigit())
                         .foregroundStyle(FlatMatTheme.accent)
                 }
                 if let out = item.outputURL, item.status == .completed {
@@ -2580,7 +2580,7 @@ private struct MkvConverterSheet: View {
                         NSWorkspace.shared.activateFileViewerSelecting([out])
                     } label: {
                         Image(systemName: "folder")
-                            .font(.system(size: 11.5))
+                            .font(.app(size: 11.5))
                             .frame(width: 24, height: 24)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
@@ -2592,7 +2592,7 @@ private struct MkvConverterSheet: View {
                         vm.removeMkvItem(item.id)
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 10.5, weight: .semibold))
+                            .font(.app(size: 10.5, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: 22, height: 22)
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -2624,7 +2624,7 @@ private struct MkvConverterSheet: View {
         switch status {
         case .queued:
             Image(systemName: "clock")
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(.secondary)
         case .converting:
             ProgressView()
@@ -2632,11 +2632,11 @@ private struct MkvConverterSheet: View {
                 .scaleEffect(0.75)
         case .completed:
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(FlatMatTheme.success)
         case .failed:
             Image(systemName: "exclamationmark.circle.fill")
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(FlatMatTheme.danger)
         }
     }

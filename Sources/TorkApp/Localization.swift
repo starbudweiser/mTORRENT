@@ -365,6 +365,8 @@ enum L10n {
         "about.credit": [.french: "Portage de tork (melqtx, MIT). Embarque Transmission (GPL) et kepubify (MIT), sans lien avec leurs auteurs. DESKTOP MAC TOOLKIT.", .english: "Port of tork (melqtx, MIT). Includes Transmission (GPL) and kepubify (MIT); not affiliated with their authors. DESKTOP MAC TOOLKIT.", .italian: "Porting di tork (melqtx, MIT). Include Transmission (GPL) e kepubify (MIT), senza legami con i loro autori. DESKTOP MAC TOOLKIT.", .spanish: "Adaptación de tork (melqtx, MIT). Incluye Transmission (GPL) y kepubify (MIT), sin relación con sus autores. DESKTOP MAC TOOLKIT."],
         "about.support": [.french: "Soutenir le projet", .english: "Support the project", .italian: "Sostieni il progetto", .spanish: "Apoyar el proyecto"],
         "settings.menu": [.french: "Réglages…", .english: "Settings…", .italian: "Impostazioni…", .spanish: "Ajustes…"],
+        "settings.display": [.french: "Affichage", .english: "Display", .italian: "Aspetto", .spanish: "Visualización"],
+        "settings.legibleFont": [.french: "Police très lisible", .english: "Highly legible font", .italian: "Carattere ad alta leggibilità", .spanish: "Fuente de alta legibilidad"],
         "settings.title": [.french: "Réglages", .english: "Settings", .italian: "Impostazioni", .spanish: "Ajustes"],
         "upd.title": [.french: "Mises à jour", .english: "Updates", .italian: "Aggiornamenti", .spanish: "Actualizaciones"],
         "upd.auto": [.french: "Installer automatiquement les mises à jour", .english: "Install updates automatically", .italian: "Installa automaticamente gli aggiornamenti", .spanish: "Instalar las actualizaciones automáticamente"],

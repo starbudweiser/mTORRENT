@@ -46,15 +46,37 @@ private struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
+            Text(L10n.t("settings.display", lang))
+                .font(.app(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 8)
+
+            HStack(spacing: 12) {
+                Text(L10n.t("settings.legibleFont", lang))
+                    .font(.app(size: 13))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Toggle("", isOn: $vm.legibleFont)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+                    .controlSize(.small)
+                    .tint(FlatMatTheme.success)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 42)
+            .background(FlatMatTheme.cardBg, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(FlatMatTheme.separator, lineWidth: 0.5))
+            .padding(.bottom, 9)
+
             Text(L10n.t("upd.title", lang))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
 
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     Text(L10n.t("upd.auto", lang))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Toggle("", isOn: $updater.autoUpdate)
@@ -70,7 +92,7 @@ private struct SettingsView: View {
 
                 HStack(spacing: 10) {
                     Text(status)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
@@ -95,7 +117,7 @@ private struct SettingsView: View {
 
             if case .available = updater.state, updater.busy {
                 Text(L10n.t("upd.busy", lang))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(FlatMatTheme.warning)
                     .padding(.horizontal, 8)
             }
@@ -109,12 +131,13 @@ private struct SettingsView: View {
         .background(FlatMatTheme.windowBg)
         .ignoresSafeArea()
         .preferredColorScheme(vm.appearance.colorScheme)
+        .appFont(vm.legibleFont)
     }
 
     private func capsule(_ title: String, prominent: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .font(.app(size: 12, weight: .medium))
                 .lineLimit(1)
                 .foregroundStyle(prominent ? Color.white : FlatMatTheme.text)
                 .padding(.horizontal, 12)

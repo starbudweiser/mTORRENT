@@ -126,7 +126,7 @@ extension View {
 
 /// Renders the app name `mTORRENT` with its lowercase letter `m` colored per Socle's "Nom de l'appli" rule.
 struct BrandTitleText: View {
-    var font: Font = .system(size: 15, weight: .bold)
+    var font: Font = .app(size: 15, weight: .bold)
 
     var body: some View {
         (

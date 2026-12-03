@@ -196,7 +196,15 @@ final class SearchViewModel {
     private var doctorTask: Task<Void, Never>?
     private var toastTask: Task<Void, Never>?
 
+    var legibleFont: Bool = UserDefaults.standard.bool(forKey: Fonts.defaultsKey) {
+        didSet {
+            Fonts.apply(legibleFont)
+            UserDefaults.standard.set(legibleFont, forKey: Fonts.defaultsKey)
+        }
+    }
+
     init() {
+        Fonts.apply(UserDefaults.standard.bool(forKey: Fonts.defaultsKey))
         CoreL10n.language = appLanguage.rawValue
     }
 

@@ -17,14 +17,16 @@ private final class FillView: NSView {
 enum AboutWindow {
     private static var window: NSWindow?
     private static var windowLanguage: AppLanguage?
+    private static var windowLegible = false
     private static let sideMargin: CGFloat = 28
     private static let textWidth: CGFloat = 300
 
     static func show(_ lang: AppLanguage, appearance: AppAppearance) {
-        if window == nil || windowLanguage != lang {
+        if window == nil || windowLanguage != lang || windowLegible != Fonts.legible {
             window?.close()
             window = makeWindow(lang)
             windowLanguage = lang
+            windowLegible = Fonts.legible
         }
         guard let window else { return }
         window.appearance = appearance.nsAppearance
@@ -34,7 +36,7 @@ enum AboutWindow {
 
     private static func label(_ text: String, size: CGFloat = 12, bold: Bool = false, secondary: Bool = false) -> NSTextField {
         let field = NSTextField(wrappingLabelWithString: text)
-        let font = bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size)
+        let font = Fonts.ns(size, bold ? .bold : .regular)
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         let styled = NSMutableAttributedString(string: text, attributes: [
@@ -63,7 +65,7 @@ enum AboutWindow {
 
     private static func supportLink(_ lang: AppLanguage) -> NSButton {
         let title = NSAttributedString(string: "♥ " + L10n.t("about.support", lang), attributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: FlatMatTheme.textNS,
+            .font: Fonts.ns(12, .medium), .foregroundColor: FlatMatTheme.textNS,
             .underlineStyle: NSUnderlineStyle.single.rawValue])
         let button = NSButton(title: "", target: supportOpener, action: #selector(SupportOpener.go))
         button.isBordered = false
