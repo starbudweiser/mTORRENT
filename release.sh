@@ -15,7 +15,7 @@ TMPDIR=/tmp CLANG_MODULE_CACHE_PATH=/tmp/swift-cache SWIFT_MODULECACHE_PATH=/tmp
 
 rm -rf "$DIST"; mkdir -p "$DIST/build"
 APP_DEST="$DIST/build/mTORRENT.app" VERSION="$VERSION" NO_REGISTER=1 ./build.sh
-DIST="$DIST" /Volumes/SKYRIM/TOOLS/MAC/_tools/notarize_app.sh "$DIST/build/mTORRENT.app"
+DIST="$DIST" "/Volumes/OWC 6To/TAF/DEV/_TOOLS/notarize_app.sh" "$DIST/build/mTORRENT.app"
 ASSET="mTORRENT-$VERSION-macOS-arm64.zip"
 mv "$DIST/mTORRENT.zip" "$DIST/$ASSET"
 (cd "$DIST" && shasum -a 256 "$ASSET" > "$ASSET.sha256")

@@ -14,7 +14,7 @@ else
   APP_DEST="${APP_DEST:-$HOME/Applications/Applications Personnelles/mTORRENT.app}"
 fi
 VERSION="${VERSION:-1.0.2}"
-TOOLS="/Volumes/SKYRIM/TOOLS/MAC/_tools"
+TOOLS="/Volumes/OWC 6To/TAF/DEV/_TOOLS"
 
 mkdir -p "$CACHE_DIR"
 
