@@ -72,6 +72,9 @@ struct ContentView: View {
         .sheet(isPresented: $vm.showWatchesSheet) {
             WatchesSheet(vm: vm)
         }
+        .sheet(item: $vm.subtitlesTorrent) { torrent in
+            SubtitlesSheet(vm: vm, torrent: torrent)
+        }
         .sheet(item: $vm.filesTorrent) { torrent in
             FilesSheet(vm: vm, torrent: torrent)
         }
@@ -576,6 +579,7 @@ struct ContentView: View {
                     language: vm.appLanguage,
                     onConvert: { url in vm.openConverter(with: url) },
                     onFiles: { vm.filesTorrent = $0 },
+                    onSubtitles: { vm.subtitlesTorrent = $0 },
                     onDelete: { vm.deleteWithFiles($0) },
                     onClose: {
                         vm.showDownloadsDrawer = false
@@ -1121,6 +1125,7 @@ private struct DownloadsDrawer: View {
     let language: AppLanguage
     let onConvert: (URL) -> Void
     let onFiles: (TransmissionTorrent) -> Void
+    let onSubtitles: (TransmissionTorrent) -> Void
     let onDelete: (TransmissionTorrent) -> Void
     let onClose: () -> Void
 
@@ -1327,6 +1332,22 @@ private struct DownloadsDrawer: View {
                         .help(L10n.t("dl.convertEpub.help", language))
                     }
 
+                    if engine.hasVideo(torrent) {
+                        Button {
+                            onSubtitles(torrent)
+                        } label: {
+                            Text("CC")
+                                .font(.app(size: 10, weight: .bold))
+                                .frame(width: 26, height: 26)
+                                .background(
+                                    FlatMatTheme.fillHover,
+                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .help(L10n.t("subs.menu", language))
+                    }
+
                     Button {
                         onFiles(torrent)
                     } label: {
@@ -1409,15 +1430,20 @@ private struct DownloadsDrawer: View {
                 }
                 Divider()
             }
+            if engine.hasVideo(torrent) {
+                Button(L10n.t("subs.menu", language)) {
+                    onSubtitles(torrent)
+                }
+                Divider()
+            }
+            Button(L10n.t("files.menu", language)) {
+                onFiles(torrent)
+            }
             Button(L10n.t(torrent.status == .stopped ? "dl.resume" : "dl.pause", language)) {
                 engine.togglePause(torrent)
             }
             Button(L10n.t("action.showFinder", language)) {
                 engine.revealInFinder(torrent)
-            }
-            Divider()
-            Button(L10n.t("files.menu", language)) {
-                onFiles(torrent)
             }
             Divider()
             Button(L10n.t("action.removeList", language)) {
@@ -2109,7 +2135,7 @@ private struct CatalogSidePanel: View {
     }
 }
 
-private struct CatalogFlowLayout: Layout {
+struct CatalogFlowLayout: Layout {
     var spacing: CGFloat = 5
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

@@ -533,3 +533,38 @@ struct TorkCoreTests {
     #expect(files.map(\.wanted) == [true, false])
     #expect(files.first?.length == 10)
 }
+
+@Test func subtitleQueryHashAndNames() throws {
+    let episode = SubtitleService.query(for: "Show/My.Show.S02E05.1080p.WEB.mkv")
+    #expect(episode.title.lowercased() == "my show")
+    #expect(episode.season == 2 && episode.episode == 5)
+    #expect(SubtitleService.query(for: "Sintel.2010.1080p.mkv").season == nil)
+    #expect(SubtitleService.searchURL(["sublanguageid": "fre", "query": "My Show"])?.absoluteString
+        == "https://rest.opensubtitles.org/search/query-my%20show/sublanguageid-fre")
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let video = folder.appendingPathComponent("film.mkv")
+    try Data(count: 131_072).write(to: video)
+    #expect(SubtitleService.hash(of: video)?.hash == "0000000000020000")
+    let first = SubtitleService.destination(video: video, language: "fre", format: "srt")
+    #expect(first.lastPathComponent == "film.fr.srt")
+    try Data("x".utf8).write(to: first)
+    #expect(SubtitleService.destination(video: video, language: "fre", format: "exe").lastPathComponent == "film.fr.2.srt")
+    #expect(String(data: SubtitleService.utf8(Data([0xE9]), declared: "CP1252"), encoding: .utf8) == "é")
+}
+
+@Test(.enabled(if: ProcessInfo.processInfo.environment["MT_LIVE"] != nil)) func liveSubtitles() async throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    for name in ["Sintel.2010.1080p.mkv", "Breaking.Bad.S01E02.720p.mkv"] {
+        let found = try await SubtitleService.search(fileName: name, file: nil, language: "fre")
+        print("LIVE", name, found.count, found.first?.name ?? "-")
+        if let first = found.first {
+            let saved = try await SubtitleService.download(first, for: folder.appendingPathComponent(name))
+            let text = try String(contentsOf: saved, encoding: .utf8)
+            print("LIVE saved", saved.lastPathComponent, text.count, text.contains("-->"))
+        }
+    }
+}

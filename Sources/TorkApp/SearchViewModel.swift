@@ -128,6 +128,7 @@ final class SearchViewModel {
     var isCheckingWatches = false
     var showWatchesSheet = false
     var filesTorrent: TransmissionTorrent?
+    var subtitlesTorrent: TransmissionTorrent?
     @ObservationIgnored var automationStarted = false
     var appLanguage: AppLanguage = AppLanguage.systemDefault {
         didSet { CoreL10n.language = appLanguage.rawValue }

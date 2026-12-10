@@ -26,6 +26,7 @@ final class TransmissionEngine {
     /// Appelé quand un téléchargement suivi pendant cette session se termine.
     var onCompleted: ((TransmissionTorrent) -> Void)?
     private var downloading: Set<String> = []
+    @ObservationIgnored private var videoTorrents: Set<String> = []
     private var awakeActivity: NSObjectProtocol?
 
     var limits: TransferLimits = TransmissionEngine.savedLimits() {
@@ -265,6 +266,23 @@ final class TransmissionEngine {
             ProcessInfo.processInfo.endActivity(activity)
             awakeActivity = nil
         }
+    }
+
+    /// Vidéo seule, ou dossier qui en contient (même en cours de téléchargement).
+    func hasVideo(_ torrent: TransmissionTorrent) -> Bool {
+        if videoTorrents.contains(torrent.hashString) { return true }
+        let target = URL(fileURLWithPath: torrent.downloadDir).appendingPathComponent(torrent.name)
+        var found = SubtitleService.isVideo(torrent.name)
+        if !found, !["", ".", ".."].contains(torrent.name),
+           let all = FileManager.default.enumerator(at: target, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
+            for case let url as URL in all
+            where SubtitleService.isVideo(url.pathExtension == "part" ? url.deletingPathExtension().path : url.path) {
+                found = true
+                break
+            }
+        }
+        if found { videoTorrents.insert(torrent.hashString) }
+        return found
     }
 
     func files(of torrent: TransmissionTorrent) async -> [TorrentFile] {

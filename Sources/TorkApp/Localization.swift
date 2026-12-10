@@ -136,6 +136,18 @@ enum L10n {
     }
 
     private static let table: [String: [AppLanguage: String]] = [
+        "subs.title": [.french: "Sous-titres", .english: "Subtitles", .italian: "Sottotitoli", .spanish: "Subtítulos"],
+        "subs.menu": [.french: "Chercher des sous-titres…", .english: "Find subtitles…", .italian: "Cerca sottotitoli…", .spanish: "Buscar subtítulos…"],
+        "subs.allVideos": [.french: "Tous les épisodes", .english: "All episodes", .italian: "Tutti gli episodi", .spanish: "Todos los episodios"],
+        "subs.otherLanguage": [.french: "Autre langue…", .english: "Other language…", .italian: "Altra lingua…", .spanish: "Otro idioma…"],
+        "subs.note": [.french: "Enregistrés à côté de la vidéo, sous le même nom (.fr.srt, .en.srt).", .english: "Saved next to the video under the same name (.fr.srt, .en.srt).", .italian: "Salvati accanto al video con lo stesso nome (.fr.srt, .en.srt).", .spanish: "Se guardan junto al vídeo con el mismo nombre (.fr.srt, .en.srt)."],
+        "subs.saved": [.french: "✓ %d sous-titre(s) enregistré(s) à côté de la vidéo.", .english: "✓ %d subtitle file(s) saved next to the video.", .italian: "✓ %d file di sottotitoli salvati accanto al video.", .spanish: "✓ %d archivo(s) de subtítulos guardados junto al vídeo."],
+        "subs.failed": [.french: "Échec : %@", .english: "Failed: %@", .italian: "Errore: %@", .spanish: "Error: %@"],
+        "subs.matches": [.french: "Correspond au fichier", .english: "Matches the file", .italian: "Corrisponde al file", .spanish: "Coincide con el archivo"],
+        "subs.downloads": [.french: "%d téléch.", .english: "%d downloads", .italian: "%d download", .spanish: "%d descargas"],
+        "subs.none": [.french: "Aucun sous-titre trouvé.", .english: "No subtitle found.", .italian: "Nessun sottotitolo trovato.", .spanish: "No se encontraron subtítulos."],
+        "subs.pickLanguage": [.french: "Choisissez une langue.", .english: "Choose a language.", .italian: "Scegli una lingua.", .spanish: "Elige un idioma."],
+        "subs.noVideo": [.french: "Aucune vidéo trouvée dans ce téléchargement. Si les fichiers ne sont pas encore listés, réessayez dans un instant.", .english: "No video found in this download. If the files are not listed yet, try again shortly.", .italian: "Nessun video in questo download. Se i file non sono ancora elencati, riprova tra poco.", .spanish: "No hay ningún vídeo en esta descarga. Si aún no aparecen los archivos, vuelve a intentarlo."],
         "action.cancel": [.french: "Annuler", .english: "Cancel", .italian: "Annulla", .spanish: "Cancelar"],
         "action.apply": [.french: "Appliquer", .english: "Apply", .italian: "Applica", .spanish: "Aplicar"],
         "notify.done": [.french: "Téléchargement terminé", .english: "Download complete", .italian: "Download completato", .spanish: "Descarga completada"],
