@@ -55,7 +55,7 @@ public enum QuickFilter: String, CaseIterable, Identifiable, Sendable {
         switch scope {
         case .all, .movies, .series, .documentaries, .tvShows:
             return [.all, .uhd, .fhd, .hevc, .trusted]
-        case .pcGames, .macGames:
+        case .pcGames, .macGames, .android:
             return [.all, .trusted]
         case .books:
             return [.all, .epub, .pdf, .comics, .audiobook, .trusted]
@@ -105,7 +105,30 @@ final class SearchViewModel {
     var quickFilter: QuickFilter = .all
     var sortColumn: SortColumn = .score
     var sortAscending: Bool = false
-    var appearance: AppAppearance = .dark
+    var appearance: AppAppearance = AppAppearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .dark {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
+    }
+    var autoConvertMkv: Bool = UserDefaults.standard.bool(forKey: "auto.mkv") {
+        didSet { UserDefaults.standard.set(autoConvertMkv, forKey: "auto.mkv") }
+    }
+    var autoSendBooks: Bool = UserDefaults.standard.bool(forKey: "auto.books") {
+        didSet {
+            UserDefaults.standard.set(autoSendBooks, forKey: "auto.books")
+            sendPendingBooks()
+        }
+    }
+    var textScale: Double = Fonts.savedScale {
+        didSet {
+            Fonts.scale = textScale
+            UserDefaults.standard.set(textScale, forKey: Fonts.scaleKey)
+        }
+    }
+    let library = Library()
+    var isSendingBooks = false
+    var isCheckingWatches = false
+    var showWatchesSheet = false
+    var filesTorrent: TransmissionTorrent?
+    @ObservationIgnored var automationStarted = false
     var appLanguage: AppLanguage = AppLanguage.systemDefault {
         didSet { CoreL10n.language = appLanguage.rawValue }
     }
@@ -144,6 +167,7 @@ final class SearchViewModel {
         let inputURL: URL
         var outputURL: URL?
         var status: Status = .queued
+        var keepSource = false
         var progress: Double = 0
     }
 
@@ -205,6 +229,7 @@ final class SearchViewModel {
 
     init() {
         Fonts.apply(UserDefaults.standard.bool(forKey: Fonts.defaultsKey))
+        Fonts.scale = Fonts.savedScale
         CoreL10n.language = appLanguage.rawValue
     }
 
@@ -309,6 +334,7 @@ final class SearchViewModel {
     func search() {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
+        library.recordSearch(trimmed)
 
         searchTask?.cancel()
         isSearching = true
@@ -349,12 +375,20 @@ final class SearchViewModel {
     }
 
     func downloadResult(_ result: TorrentResult) {
+        if !fitsOnDisk(result), !confirm(
+            title: L10n.t("disk.title"),
+            message: L10n.f("disk.message", appLanguage, Magnet.formatBytes(result.sizeBytes), Magnet.formatBytes(transmission.freeSpace ?? 0)),
+            action: L10n.t("disk.anyway")
+        ) {
+            return
+        }
         showDownloadsDrawer = true
         transmission.showDownloadsSheet = true
         Task {
             _ = await transmission.ensureRunning()
             let ok = await transmission.addMagnet(result.magnet)
             if ok {
+                library.recordDownload(result)
                 showToast(L10n.t("toast.downloadStarted"))
             } else {
                 showToast(transmission.lastError ?? L10n.t("toast.downloadFailed"))
@@ -494,7 +528,7 @@ final class SearchViewModel {
 
     /// Un traitement en cours interdit l'installation d'une mise à jour.
     var hasActiveWork: Bool {
-        isConvertingMkvQueue || isConverting || ereader.isSending || transmission.isUpdatingEngine
+        isConvertingMkvQueue || isConverting || isSendingBooks || ereader.isSending || transmission.isUpdatingEngine
             || transmission.torrents.contains { [.check, .checkWait, .download, .downloadWait].contains($0.status) }
     }
 
@@ -544,7 +578,7 @@ final class SearchViewModel {
         }
     }
 
-    func addMkvFiles(_ urls: [URL]) {
+    func addMkvFiles(_ urls: [URL], keepSource: Bool = false) {
         var existingPaths = Set(mkvQueue.map { $0.inputURL.path })
         var added = 0
         let fm = FileManager.default
@@ -552,7 +586,7 @@ final class SearchViewModel {
         func appendIfMkv(_ fileURL: URL) {
             guard fileURL.pathExtension.lowercased() == "mkv",
                   existingPaths.insert(fileURL.path).inserted else { return }
-            mkvQueue.append(MkvQueueItem(inputURL: fileURL))
+            mkvQueue.append(MkvQueueItem(inputURL: fileURL, keepSource: keepSource))
             added += 1
         }
 
@@ -625,6 +659,7 @@ final class SearchViewModel {
                 }
                 let itemID = self.mkvQueue[nextIndex].id
                 let inputURL = self.mkvQueue[nextIndex].inputURL
+                let keepSource = self.mkvQueue[nextIndex].keepSource
                 self.mkvQueue[nextIndex].status = .converting
                 self.mkvQueue[nextIndex].progress = 0
 
@@ -647,7 +682,7 @@ final class SearchViewModel {
                         self.mkvQueue[idx].status = .completed
                         completedCount += 1
                     }
-                    if deleteSource,
+                    if deleteSource, !keepSource,
                        let attrs = try? FileManager.default.attributesOfItem(atPath: outURL.path),
                        let size = attrs[.size] as? NSNumber,
                        size.int64Value > 0 {
@@ -877,6 +912,25 @@ final class SearchViewModel {
             showToast(L10n.t("toast.noClient"))
         }
     }
+
+    /// Alerte à deux boutons ; vrai si l'action est confirmée.
+    func confirm(title: String, message: String, action: String) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: L10n.t("action.cancel", appLanguage))
+        alert.addButton(withTitle: action)
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    func deleteWithFiles(_ torrent: TransmissionTorrent) {
+        guard confirm(title: L10n.t("delete.title", appLanguage),
+                      message: L10n.f("delete.message", appLanguage, torrent.name),
+                      action: L10n.t("delete.confirm", appLanguage)) else { return }
+        transmission.removeAndTrash(torrent)
+    }
+
+    func notice(_ message: String) { showToast(message) }
 
     private func showToast(_ message: String) {
         toastTask?.cancel()

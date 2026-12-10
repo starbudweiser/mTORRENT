@@ -79,6 +79,38 @@ public enum TransmissionRPCError: Error, LocalizedError, Sendable {
     }
 }
 
+/// Fichier contenu dans un torrent.
+public struct TorrentFile: Sendable, Equatable, Identifiable {
+    public let id: Int
+    public let name: String
+    public let length: Int64
+    public var wanted: Bool
+}
+
+/// Limites de débit et de partage ; 0 (débit, inactivité) ou -1 (ratio) : sans limite.
+public struct TransferLimits: Sendable, Equatable {
+    public var downKBs: Int
+    public var upKBs: Int
+    public var seedRatio: Double
+    public var idleMinutes: Int
+
+    public init(downKBs: Int = 0, upKBs: Int = 0, seedRatio: Double = -1, idleMinutes: Int = 0) {
+        self.downKBs = downKBs
+        self.upKBs = upKBs
+        self.seedRatio = seedRatio
+        self.idleMinutes = idleMinutes
+    }
+
+    var sessionArguments: [String: Any] {
+        [
+            "speed-limit-down-enabled": downKBs > 0, "speed-limit-down": max(downKBs, 1),
+            "speed-limit-up-enabled": upKBs > 0, "speed-limit-up": max(upKBs, 1),
+            "seedRatioLimited": seedRatio >= 0, "seedRatioLimit": max(seedRatio, 0),
+            "idle-seeding-limit-enabled": idleMinutes > 0, "idle-seeding-limit": max(idleMinutes, 1)
+        ]
+    }
+}
+
 /// Lightweight JSON-RPC client for Transmission (`transmission-daemon /transmission/rpc`).
 public actor TransmissionRPCClient {
     private let endpoint: URL
@@ -170,6 +202,39 @@ public actor TransmissionRPCClient {
                 "delete-local-data": deleteLocalData
             ]
         )
+    }
+
+    public func apply(_ limits: TransferLimits) async throws {
+        _ = try await call(method: "session-set", arguments: limits.sessionArguments)
+    }
+
+    /// Vide tant que les métadonnées d'un magnet ne sont pas arrivées.
+    public func files(id: Int) async throws -> [TorrentFile] {
+        let obj = try await call(method: "torrent-get", arguments: ["ids": [id], "fields": ["files", "wanted"]])
+        return Self.parseFiles(obj)
+    }
+
+    static func parseFiles(_ obj: [String: Any]) -> [TorrentFile] {
+        guard let args = obj["arguments"] as? [String: Any],
+              let torrent = (args["torrents"] as? [[String: Any]])?.first,
+              let files = torrent["files"] as? [[String: Any]] else { return [] }
+        let wanted = torrent["wanted"] as? [NSNumber] ?? []
+        return files.enumerated().map { index, file in
+            TorrentFile(
+                id: index,
+                name: file["name"] as? String ?? "",
+                length: (file["length"] as? NSNumber)?.int64Value ?? 0,
+                wanted: index < wanted.count ? wanted[index].boolValue : true
+            )
+        }
+    }
+
+    public func setWanted(id: Int, wanted: [Int], unwanted: [Int]) async throws {
+        var arguments: [String: Any] = ["ids": [id]]
+        // Une liste vide voudrait dire « tous les fichiers » pour Transmission : on ne l'envoie pas.
+        if !wanted.isEmpty { arguments["files-wanted"] = wanted }
+        if !unwanted.isEmpty { arguments["files-unwanted"] = unwanted }
+        _ = try await call(method: "torrent-set", arguments: arguments)
     }
 
     static func parseTorrent(_ dict: [String: Any]) -> TransmissionTorrent? {

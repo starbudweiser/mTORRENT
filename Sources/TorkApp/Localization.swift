@@ -68,6 +68,7 @@ enum L10n {
         case .pcGames: return t("scope.pcGames", lang)
         case .macGames: return t("scope.macGames", lang)
         case .books: return t("scope.books", lang)
+        case .android: return "Android (APK)"
         }
     }
 
@@ -135,6 +136,46 @@ enum L10n {
     }
 
     private static let table: [String: [AppLanguage: String]] = [
+        "action.cancel": [.french: "Annuler", .english: "Cancel", .italian: "Annulla", .spanish: "Cancelar"],
+        "action.apply": [.french: "Appliquer", .english: "Apply", .italian: "Applica", .spanish: "Aplicar"],
+        "notify.done": [.french: "Téléchargement terminé", .english: "Download complete", .italian: "Download completato", .spanish: "Descarga completada"],
+        "notify.watchNew": [.french: "Nouveauté dans une recherche suivie", .english: "New result in a followed search", .italian: "Novità in una ricerca seguita", .spanish: "Novedad en una búsqueda seguida"],
+        "notify.watchStarted": [.french: "Nouveauté en téléchargement", .english: "New item downloading", .italian: "Novità in download", .spanish: "Novedad descargándose"],
+        "settings.textSize": [.french: "Taille du texte", .english: "Text size", .italian: "Dimensione del testo", .spanish: "Tamaño del texto"],
+        "settings.downloads": [.french: "Téléchargements", .english: "Downloads", .italian: "Download", .spanish: "Descargas"],
+        "settings.after": [.french: "À la fin d'un téléchargement", .english: "When a download finishes", .italian: "Al termine di un download", .spanish: "Al terminar una descarga"],
+        "limits.down": [.french: "Débit de réception", .english: "Download speed", .italian: "Velocità di download", .spanish: "Velocidad de descarga"],
+        "limits.up": [.french: "Débit d'envoi", .english: "Upload speed", .italian: "Velocità di upload", .spanish: "Velocidad de subida"],
+        "limits.ratio": [.french: "Arrêter le partage au ratio", .english: "Stop seeding at ratio", .italian: "Ferma la condivisione al ratio", .spanish: "Dejar de compartir con ratio"],
+        "limits.idle": [.french: "Arrêter le partage inactif après", .english: "Stop idle seeding after", .italian: "Ferma la condivisione inattiva dopo", .spanish: "Detener si no hay actividad en"],
+        "limits.none": [.french: "Sans limite", .english: "No limit", .italian: "Nessun limite", .spanish: "Sin límite"],
+        "limits.stopAtEnd": [.french: "Dès la fin", .english: "As soon as done", .italian: "Subito", .spanish: "Al terminar"],
+        "auto.mkv": [.french: "Convertir les MKV en MP4", .english: "Convert MKV files to MP4", .italian: "Converti i file MKV in MP4", .spanish: "Convertir los MKV a MP4"],
+        "auto.books": [.french: "Envoyer les livres et BD sur la Kobo (dès qu'elle est branchée)", .english: "Send books and comics to the Kobo (once it is connected)", .italian: "Invia libri e fumetti al Kobo (appena collegato)", .spanish: "Enviar libros y cómics al Kobo (en cuanto se conecte)"],
+        "disk.title": [.french: "Espace disque insuffisant", .english: "Not enough disk space", .italian: "Spazio su disco insufficiente", .spanish: "No hay suficiente espacio"],
+        "disk.message": [.french: "Ce téléchargement pèse %@ et il reste %@ sur le disque.", .english: "This download is %@ and the disk has %@ left.", .italian: "Il download pesa %@ e sul disco restano %@.", .spanish: "La descarga ocupa %@ y quedan %@ en el disco."],
+        "disk.anyway": [.french: "Télécharger quand même", .english: "Download anyway", .italian: "Scarica comunque", .spanish: "Descargar de todos modos"],
+        "delete.menu": [.french: "Supprimer avec les fichiers…", .english: "Delete with files…", .italian: "Elimina con i file…", .spanish: "Eliminar con los archivos…"],
+        "delete.title": [.french: "Supprimer ce téléchargement ?", .english: "Delete this download?", .italian: "Eliminare questo download?", .spanish: "¿Eliminar esta descarga?"],
+        "delete.message": [.french: "« %@ » sera retiré de la liste et ses fichiers iront à la corbeille.", .english: "“%@” will be removed from the list and its files moved to the Trash.", .italian: "«%@» verrà rimosso dalla lista e i file spostati nel Cestino.", .spanish: "«%@» se quitará de la lista y sus archivos irán a la papelera."],
+        "delete.confirm": [.french: "Mettre à la corbeille", .english: "Move to Trash", .italian: "Sposta nel Cestino", .spanish: "Mover a la papelera"],
+        "files.title": [.french: "Choisir les fichiers", .english: "Choose files", .italian: "Scegli i file", .spanish: "Elegir archivos"],
+        "files.menu": [.french: "Choisir les fichiers…", .english: "Choose files…", .italian: "Scegli i file…", .spanish: "Elegir archivos…"],
+        "files.waiting": [.french: "La liste des fichiers n'est pas encore arrivée.", .english: "The file list has not arrived yet.", .italian: "L'elenco dei file non è ancora arrivato.", .spanish: "La lista de archivos aún no ha llegado."],
+        "files.all": [.french: "Tout", .english: "All", .italian: "Tutti", .spanish: "Todo"],
+        "files.none": [.french: "Rien", .english: "None", .italian: "Nessuno", .spanish: "Nada"],
+        "watch.title": [.french: "Recherches suivies", .english: "Followed searches", .italian: "Ricerche seguite", .spanish: "Búsquedas seguidas"],
+        "watch.hint": [.french: "Les recherches sont relancées toutes les deux heures tant que mTORRENT est ouvert. Pour une série, chaque nouvel épisode n'est signalé qu'une fois.", .english: "Searches run again every two hours while mTORRENT is open. For a series, each new episode is reported once.", .italian: "Le ricerche vengono ripetute ogni due ore finché mTORRENT è aperto. Per una serie, ogni nuovo episodio viene segnalato una sola volta.", .spanish: "Las búsquedas se repiten cada dos horas mientras mTORRENT está abierto. En una serie, cada episodio nuevo se avisa una sola vez."],
+        "watch.empty": [.french: "Aucune recherche suivie.", .english: "No followed search.", .italian: "Nessuna ricerca seguita.", .spanish: "Ninguna búsqueda seguida."],
+        "watch.add": [.french: "Suivre « %@ »", .english: "Follow “%@”", .italian: "Segui «%@»", .spanish: "Seguir «%@»"],
+        "watch.addEmpty": [.french: "Saisissez d'abord une recherche", .english: "Enter a search first", .italian: "Inserisci prima una ricerca", .spanish: "Escribe antes una búsqueda"],
+        "watch.auto": [.french: "Télécharger seul", .english: "Auto-download", .italian: "Scarica da solo", .spanish: "Descargar solo"],
+        "watch.check": [.french: "Vérifier maintenant", .english: "Check now", .italian: "Controlla ora", .spanish: "Comprobar ahora"],
+        "history.title": [.french: "Historique", .english: "History", .italian: "Cronologia", .spanish: "Historial"],
+        "history.searches": [.french: "Recherches récentes", .english: "Recent searches", .italian: "Ricerche recenti", .spanish: "Búsquedas recientes"],
+        "history.downloads": [.french: "Téléchargements passés", .english: "Past downloads", .italian: "Download passati", .spanish: "Descargas anteriores"],
+        "history.clear": [.french: "Effacer l'historique", .english: "Clear history", .italian: "Cancella cronologia", .spanish: "Borrar historial"],
+        "history.done": [.french: "Déjà téléchargé", .english: "Already downloaded", .italian: "Già scaricato", .spanish: "Ya descargado"],
         "appearance.dark": [.french: "Sombre", .english: "Dark", .italian: "Scuro", .spanish: "Oscuro"],
         "appearance.light": [.french: "Sable", .english: "Sand", .italian: "Sabbia", .spanish: "Arena"],
         "appearance.system": [.french: "Auto", .english: "Auto", .italian: "Auto", .spanish: "Auto"],
@@ -151,6 +192,7 @@ enum L10n {
         "empty.tvShows": [.french: "Recherche ciblée pour les émissions TV.", .english: "TV program search.", .italian: "Ricerca di programmi TV.", .spanish: "Búsqueda de programas de TV."],
         "empty.pcGames": [.french: "Recherche ciblée pour les jeux PC.", .english: "PC game search.", .italian: "Ricerca di giochi PC.", .spanish: "Búsqueda de juegos de PC."],
         "empty.macGames": [.french: "Recherche ciblée pour les jeux Mac.", .english: "Mac game search.", .italian: "Ricerca di giochi Mac.", .spanish: "Búsqueda de juegos de Mac."],
+        "empty.android": [.french: "Recherche ciblée pour les applications et jeux Android (APK).", .english: "Search for Android apps and games (APK).", .italian: "Ricerca di app e giochi Android (APK).", .spanish: "Búsqueda de aplicaciones y juegos Android (APK)."],
         "empty.books": [.french: "Recherche ciblée pour e-books, BD/comics et livres audio numériques (EPUB, PDF, CBZ, CBR, MP3, M4B…).", .english: "Search for e-books, comics and digital audiobooks (EPUB, PDF, CBZ, CBR, MP3, M4B…).", .italian: "Ricerca di e-book, fumetti e audiolibri (EPUB, PDF, CBZ, CBR, MP3, M4B…).", .spanish: "Búsqueda de e-books, cómics y audiolibros (EPUB, PDF, CBZ, CBR, MP3, M4B…)."],
         "cat.movie": [.french: "Film", .english: "Movie", .italian: "Film", .spanish: "Película"],
         "cat.tv": [.french: "Série / TV", .english: "Series / TV", .italian: "Serie / TV", .spanish: "Serie / TV"],

@@ -17,7 +17,7 @@ struct ContentView: View {
 
             HStack(spacing: 8) {
                 sidebarPanel
-                    .frame(width: 260)
+                    .frame(width: Fonts.h(260))
                     .clipped()
 
                 GeometryReader { geo in
@@ -69,6 +69,12 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.15), value: vm.toastMessage)
+        .sheet(isPresented: $vm.showWatchesSheet) {
+            WatchesSheet(vm: vm)
+        }
+        .sheet(item: $vm.filesTorrent) { torrent in
+            FilesSheet(vm: vm, torrent: torrent)
+        }
         .sheet(isPresented: $vm.showDoctorSheet) {
             DoctorSheet(vm: vm)
         }
@@ -87,7 +93,7 @@ struct ContentView: View {
         VStack(spacing: 0) {
             BrandTitleText(font: .app(size: 15, weight: .bold))
                 .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .frame(height: Fonts.h(46))
 
             // Search field (34 px, 8 px radius)
             HStack(spacing: 8) {
@@ -108,9 +114,10 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                HistoryMenu(vm: vm)
             }
             .padding(.horizontal, 10)
-            .frame(height: 34)
+            .frame(height: Fonts.h(34))
             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .padding(.horizontal, 10)
             .padding(.bottom, 10)
@@ -160,7 +167,7 @@ struct ContentView: View {
                                 .font(.app(size: 12, weight: .medium))
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(height: 34)
+                        .frame(height: Fonts.h(34))
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -176,7 +183,7 @@ struct ContentView: View {
                                 .font(.app(size: 12, weight: .medium))
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(height: 34)
+                        .frame(height: Fonts.h(34))
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -195,7 +202,7 @@ struct ContentView: View {
                                 .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(height: 34)
+                        .frame(height: Fonts.h(34))
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -281,7 +288,7 @@ struct ContentView: View {
                 Spacer()
             }
             .padding(.horizontal, 10)
-            .frame(height: 30)
+            .frame(height: Fonts.h(30))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isSelected ? FlatMatTheme.fillSelected : (isHovered ? FlatMatTheme.fillHover : .clear))
@@ -316,7 +323,7 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 32)
+            .frame(height: Fonts.h(32))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isSelected ? FlatMatTheme.fillSelected : FlatMatTheme.fillHover)
@@ -351,7 +358,7 @@ struct ContentView: View {
                 }
             }
             .padding(.horizontal, 10)
-            .frame(height: 30)
+            .frame(height: Fonts.h(30))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isSelected ? FlatMatTheme.fillSelected : (isHovered ? FlatMatTheme.fillHover : .clear))
@@ -412,7 +419,7 @@ struct ContentView: View {
                             .font(.app(size: 11, weight: .medium))
                             .foregroundStyle(FlatMatTheme.accent)
                             .padding(.horizontal, 8)
-                            .frame(height: 24)
+                            .frame(height: Fonts.h(24))
                             .background(
                                 FlatMatTheme.fillHover,
                                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -424,8 +431,21 @@ struct ContentView: View {
             }
             .padding(.horizontal, 12)
             .frame(minWidth: 160, maxWidth: .infinity)
-            .frame(height: 44)
+            .frame(height: Fonts.h(44))
             .flatMatSurface(radius: 8)
+
+            Button {
+                vm.showWatchesSheet = true
+            } label: {
+                Image(systemName: vm.library.watches.isEmpty ? "bell" : "bell.fill")
+                    .font(.app(size: 13))
+                    .foregroundStyle(vm.library.watches.isEmpty ? FlatMatTheme.textSecondary : FlatMatTheme.brandAccent)
+                    .frame(width: 44, height: Fonts.h(44))
+                    .flatMatSurface(radius: 8)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(L10n.t("watch.title", vm.appLanguage))
 
             // Primary action button (44 px, 8 px radius)
             Button {
@@ -437,7 +457,7 @@ struct ContentView: View {
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, 16)
-                    .frame(height: 44)
+                    .frame(height: Fonts.h(44))
                     .background(
                         (vm.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || vm.isSearching)
                             ? FlatMatTheme.accent.opacity(0.45)
@@ -473,7 +493,7 @@ struct ContentView: View {
                     }
                 }
                 .padding(.horizontal, 12)
-                .frame(height: 44)
+                .frame(height: Fonts.h(44))
                 .background(
                     vm.showDownloadsDrawer ? FlatMatTheme.fillSelected : FlatMatTheme.solidBg,
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -501,7 +521,7 @@ struct ContentView: View {
                         .lineLimit(1)
                 }
                 .padding(.horizontal, 12)
-                .frame(height: 44)
+                .frame(height: Fonts.h(44))
                 .background(
                     vm.showCatalogPanel ? FlatMatTheme.fillSelected : FlatMatTheme.solidBg,
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -516,7 +536,7 @@ struct ContentView: View {
             .fixedSize(horizontal: true, vertical: false)
             .help(L10n.t("toolbar.portals.help", vm.appLanguage))
         }
-        .frame(height: 44)
+        .frame(height: Fonts.h(44))
     }
 
     // MARK: - Main Content Card (--win, 8 px radius, with Integrated Downloads Drawer)
@@ -540,7 +560,7 @@ struct ContentView: View {
                         .frame(width: 0.5)
 
                     inspectorPane
-                        .frame(width: 290)
+                        .frame(width: Fonts.h(290))
                         .frame(maxHeight: .infinity)
                 }
             }
@@ -555,6 +575,8 @@ struct ContentView: View {
                     engine: vm.transmission,
                     language: vm.appLanguage,
                     onConvert: { url in vm.openConverter(with: url) },
+                    onFiles: { vm.filesTorrent = $0 },
+                    onDelete: { vm.deleteWithFiles($0) },
                     onClose: {
                         vm.showDownloadsDrawer = false
                         vm.transmission.showDownloadsSheet = false
@@ -629,7 +651,7 @@ struct ContentView: View {
                                     .font(.app(size: 11, weight: .semibold))
                                     .foregroundStyle(.primary)
                                     .padding(.horizontal, 10)
-                                    .frame(height: 26)
+                                    .frame(height: Fonts.h(26))
                                     .background(
                                         FlatMatTheme.fillHover,
                                         in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -651,20 +673,20 @@ struct ContentView: View {
                         sortableHeader(L10n.t("table.title", vm.appLanguage), column: .title, alignment: .leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         sortableHeader(L10n.t("table.seeds", vm.appLanguage), column: .seeders, alignment: .trailing)
-                            .frame(width: 54, alignment: .trailing)
+                            .frame(width: Fonts.h(54), alignment: .trailing)
                         if !compactColumns {
                             sortableHeader(L10n.t("table.peers", vm.appLanguage), column: .leechers, alignment: .trailing)
-                                .frame(width: 48, alignment: .trailing)
+                                .frame(width: Fonts.h(48), alignment: .trailing)
                         }
                         sortableHeader(L10n.t("table.size", vm.appLanguage), column: .size, alignment: .trailing)
-                            .frame(width: 78, alignment: .trailing)
+                            .frame(width: Fonts.h(78), alignment: .trailing)
                         if !compactColumns {
                             sortableHeader(L10n.t("table.sources", vm.appLanguage), column: .sources, alignment: .trailing)
-                                .frame(width: 84, alignment: .trailing)
+                                .frame(width: Fonts.h(84), alignment: .trailing)
                         }
                     }
                     .padding(.horizontal, 14)
-                    .frame(height: 30)
+                    .frame(height: Fonts.h(30))
 
                     Rectangle()
                         .fill(FlatMatTheme.separator)
@@ -723,6 +745,12 @@ struct ContentView: View {
                             .font(.app(size: 11))
                             .foregroundStyle(FlatMatTheme.success)
                     }
+                    if vm.library.hasDownloaded(item.id) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.app(size: 11))
+                            .foregroundStyle(FlatMatTheme.brandAccent)
+                            .help(L10n.t("history.done", vm.appLanguage))
+                    }
                     Text(item.title)
                         .font(.app(size: 13))
                         .foregroundStyle((isHovered || isSelected) ? FlatMatTheme.warning : FlatMatTheme.text)
@@ -751,32 +779,32 @@ struct ContentView: View {
                     .font(.app(size: 12.5, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(item.seeders > 0 ? FlatMatTheme.success : FlatMatTheme.textSecondary)
-                    .frame(width: 54, alignment: .trailing)
+                    .frame(width: Fonts.h(54), alignment: .trailing)
 
                 if !compact {
                     Text("\(item.leechers)")
                         .font(.app(size: 12.5))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .frame(width: 48, alignment: .trailing)
+                        .frame(width: Fonts.h(48), alignment: .trailing)
                 }
 
                 Text(Magnet.formatBytes(item.sizeBytes))
                     .font(.app(size: 12.5))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
-                    .frame(width: 78, alignment: .trailing)
+                    .frame(width: Fonts.h(78), alignment: .trailing)
 
                 if !compact {
                     Text(item.sources.joined(separator: ", "))
                         .font(.app(size: 11.5))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .frame(width: 84, alignment: .trailing)
+                        .frame(width: Fonts.h(84), alignment: .trailing)
                 }
             }
             .padding(.horizontal, 8)
-            .frame(height: 34)
+            .frame(height: Fonts.h(34))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(isSelected ? FlatMatTheme.fillSelected : (isHovered ? FlatMatTheme.fillHover : .clear))
@@ -867,7 +895,7 @@ struct ContentView: View {
                                 .font(.app(size: 13, weight: .medium))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 34)
+                                .frame(height: Fonts.h(34))
                                 .background(
                                     FlatMatTheme.accent,
                                     in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -882,7 +910,7 @@ struct ContentView: View {
                                 Label(L10n.t("inspector.copyMagnetShort", vm.appLanguage), systemImage: "doc.on.doc")
                                     .font(.app(size: 12, weight: .medium))
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 32)
+                                    .frame(height: Fonts.h(32))
                                     .background(
                                         FlatMatTheme.fillHover,
                                         in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -896,7 +924,7 @@ struct ContentView: View {
                                 Label(L10n.t("inspector.extClientShort", vm.appLanguage), systemImage: "arrow.up.right.square")
                                     .font(.app(size: 12, weight: .medium))
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 32)
+                                    .frame(height: Fonts.h(32))
                                     .background(
                                         FlatMatTheme.fillHover,
                                         in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -976,7 +1004,8 @@ struct ContentView: View {
     private var searchingMessage: String {
         let sources: String
         switch vm.searchScope {
-        case .all: sources = "Knaben, Torrent9, TPB, YTS, Nyaa"
+        case .all: sources = "Knaben, Torrent9, TPB, YTS, Nyaa, TorrentCSV, TheRARBG, BitSearch, TorrentDownloads"
+        case .android: sources = "Knaben, TPB, TorrentCSV, TheRARBG, BitSearch, TorrentDownloads"
         case .movies: sources = "Knaben, Torrent9, TPB, YTS"
         case .series, .documentaries, .tvShows, .pcGames, .macGames: sources = "Knaben, Torrent9, TPB"
         case .books: sources = "Knaben, Torrent9, TPB, Nyaa"
@@ -992,7 +1021,8 @@ struct ContentView: View {
         if vm.isSearching { return L10n.t("search.running", vm.appLanguage) }
         if vm.results.isEmpty {
             switch vm.searchScope {
-            case .all: return "Knaben • Torrent9 • TPB • YTS • Nyaa"
+            case .all: return "Knaben • Torrent9 • TPB • YTS • Nyaa • TorrentCSV • TheRARBG • BitSearch • TorrentDownloads"
+            case .android: return "Knaben • TPB • TorrentCSV • TheRARBG • BitSearch • TorrentDownloads"
             case .movies: return "Knaben • Torrent9 • TPB • YTS"
             case .series: return "Knaben • Torrent9 • TPB"
             case .documentaries: return "Knaben • Torrent9 • TPB"
@@ -1015,6 +1045,7 @@ struct ContentView: View {
         case .pcGames: return "desktopcomputer"
         case .macGames: return "apple.logo"
         case .books: return "books.vertical"
+        case .android: return "apps.iphone"
         }
     }
 
@@ -1089,6 +1120,8 @@ private struct DownloadsDrawer: View {
     @Bindable var engine: TransmissionEngine
     let language: AppLanguage
     let onConvert: (URL) -> Void
+    let onFiles: (TransmissionTorrent) -> Void
+    let onDelete: (TransmissionTorrent) -> Void
     let onClose: () -> Void
 
     var body: some View {
@@ -1126,7 +1159,7 @@ private struct DownloadsDrawer: View {
                             .font(.app(size: 11, weight: .medium))
                             .foregroundStyle(FlatMatTheme.accent)
                             .padding(.horizontal, 8)
-                            .frame(height: 24)
+                            .frame(height: Fonts.h(24))
                             .background(
                                 FlatMatTheme.fillHover,
                                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1146,7 +1179,7 @@ private struct DownloadsDrawer: View {
                             .lineLimit(1)
                     }
                     .padding(.horizontal, 9)
-                    .frame(height: 24)
+                    .frame(height: Fonts.h(24))
                     .background(
                         FlatMatTheme.fillHover,
                         in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1159,7 +1192,7 @@ private struct DownloadsDrawer: View {
                     Text(L10n.t("action.hide", language))
                         .font(.app(size: 11.5, weight: .medium))
                         .padding(.horizontal, 9)
-                        .frame(height: 24)
+                        .frame(height: Fonts.h(24))
                         .background(
                             FlatMatTheme.fillHover,
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1168,7 +1201,7 @@ private struct DownloadsDrawer: View {
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 14)
-            .frame(height: 38)
+            .frame(height: Fonts.h(38))
 
             Rectangle()
                 .fill(FlatMatTheme.separator)
@@ -1284,7 +1317,7 @@ private struct DownloadsDrawer: View {
                                 .font(.app(size: 10, weight: .semibold))
                                 .foregroundStyle(FlatMatTheme.brandAccent)
                                 .padding(.horizontal, 7)
-                                .frame(height: 26)
+                                .frame(height: Fonts.h(26))
                                 .background(
                                     FlatMatTheme.fillHover,
                                     in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1293,6 +1326,20 @@ private struct DownloadsDrawer: View {
                         .buttonStyle(.plain)
                         .help(L10n.t("dl.convertEpub.help", language))
                     }
+
+                    Button {
+                        onFiles(torrent)
+                    } label: {
+                        Image(systemName: "checklist")
+                            .font(.app(size: 11))
+                            .frame(width: 26, height: 26)
+                            .background(
+                                FlatMatTheme.fillHover,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .help(L10n.t("files.title", language))
 
                     Button {
                         engine.togglePause(torrent)
@@ -1369,8 +1416,15 @@ private struct DownloadsDrawer: View {
                 engine.revealInFinder(torrent)
             }
             Divider()
+            Button(L10n.t("files.menu", language)) {
+                onFiles(torrent)
+            }
+            Divider()
             Button(L10n.t("action.removeList", language)) {
                 engine.remove(torrent)
+            }
+            Button(L10n.t("delete.menu", language), role: .destructive) {
+                onDelete(torrent)
             }
         }
     }
@@ -1394,7 +1448,7 @@ private struct DoctorSheet: View {
                     Text(L10n.t("action.close", vm.appLanguage))
                         .font(.app(size: 12.5, weight: .medium))
                         .padding(.horizontal, 14)
-                        .frame(height: 30)
+                        .frame(height: Fonts.h(30))
                         .background(
                             FlatMatTheme.fillHover,
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1438,7 +1492,7 @@ private struct DoctorSheet: View {
                             }
                         }
                         .padding(.horizontal, 14)
-                        .frame(height: 42)
+                        .frame(height: Fonts.h(42))
 
                         if idx < vm.doctorChecks.count - 1 {
                             Rectangle()
@@ -1451,7 +1505,7 @@ private struct DoctorSheet: View {
             }
         }
         .padding(24)
-        .frame(width: 460)
+        .frame(width: Fonts.h(460))
         .background(FlatMatTheme.floatingBg)
         .socleText()
     }
@@ -1476,7 +1530,7 @@ private struct EpubConverterSheet: View {
                     Text(L10n.t("action.close", vm.appLanguage))
                         .font(.app(size: 12.5, weight: .medium))
                         .padding(.horizontal, 14)
-                        .frame(height: 30)
+                        .frame(height: Fonts.h(30))
                         .background(
                             FlatMatTheme.fillHover,
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1541,7 +1595,7 @@ private struct EpubConverterSheet: View {
                             .textFieldStyle(.plain)
                             .font(.app(size: 13))
                             .padding(.horizontal, 10)
-                            .frame(height: 32)
+                            .frame(height: Fonts.h(32))
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
 
@@ -1553,7 +1607,7 @@ private struct EpubConverterSheet: View {
                             .textFieldStyle(.plain)
                             .font(.app(size: 13))
                             .padding(.horizontal, 10)
-                            .frame(height: 32)
+                            .frame(height: Fonts.h(32))
                             .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .frame(width: 170)
@@ -1643,7 +1697,7 @@ private struct EpubConverterSheet: View {
                         }
                         .font(.app(size: 11, weight: .medium))
                         .padding(.horizontal, 8)
-                        .frame(height: 26)
+                        .frame(height: Fonts.h(26))
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                         .buttonStyle(.plain)
                     }
@@ -1653,7 +1707,7 @@ private struct EpubConverterSheet: View {
                     }
                     .font(.app(size: 11.5, weight: .medium))
                     .padding(.horizontal, 10)
-                    .frame(height: 26)
+                    .frame(height: Fonts.h(26))
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .buttonStyle(.plain)
                 }
@@ -1724,7 +1778,7 @@ private struct EpubConverterSheet: View {
                     }
                     .font(.app(size: 12, weight: .medium))
                     .padding(.horizontal, 10)
-                    .frame(height: 28)
+                    .frame(height: Fonts.h(28))
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .buttonStyle(.plain)
                 }
@@ -1748,7 +1802,7 @@ private struct EpubConverterSheet: View {
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(.primary)
                         .padding(.horizontal, 14)
-                        .frame(height: 34)
+                        .frame(height: Fonts.h(34))
                         .background(
                             FlatMatTheme.fillSelected,
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1765,7 +1819,7 @@ private struct EpubConverterSheet: View {
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18)
-                        .frame(height: 34)
+                        .frame(height: Fonts.h(34))
                         .background(
                             (vm.converterInputURL == nil || vm.isConverting)
                                 ? FlatMatTheme.accent.opacity(0.45)
@@ -1778,7 +1832,7 @@ private struct EpubConverterSheet: View {
             }
         }
         .padding(24)
-        .frame(width: 560)
+        .frame(width: Fonts.h(560))
         .background(FlatMatTheme.floatingBg)
         .socleText()
     }
@@ -1831,14 +1885,14 @@ private struct CatalogSidePanel: View {
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 12)
-            .frame(height: 40)
+            .frame(height: Fonts.h(40))
 
             Rectangle()
                 .fill(FlatMatTheme.separator)
                 .frame(height: 0.5)
 
             // Portals row
-            HStack(spacing: 4) {
+            CatalogFlowLayout(spacing: 4) {
                 ForEach(PortalSource.allCases) { portal in
                     let active = vm.selectedPortal == portal
                     Button {
@@ -1848,9 +1902,8 @@ private struct CatalogSidePanel: View {
                             .font(.app(size: 11, weight: active ? .semibold : .medium))
                             .foregroundStyle(active ? .primary : .secondary)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 28)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 28)
                             .background(
                                 active ? FlatMatTheme.fillSelected : FlatMatTheme.fillHover,
                                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1875,7 +1928,7 @@ private struct CatalogSidePanel: View {
                             .font(.app(size: 11.5, weight: active ? .semibold : .regular))
                             .foregroundStyle(active ? .white : .primary)
                             .padding(.horizontal, 10)
-                            .frame(height: 26)
+                            .frame(height: Fonts.h(26))
                             .background(
                                 active ? FlatMatTheme.accent : FlatMatTheme.fillHover,
                                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1916,7 +1969,7 @@ private struct CatalogSidePanel: View {
                     }
                     .font(.app(size: 12, weight: .medium))
                     .padding(.horizontal, 12)
-                    .frame(height: 28)
+                    .frame(height: Fonts.h(28))
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .buttonStyle(.plain)
                 }
@@ -1951,7 +2004,7 @@ private struct CatalogSidePanel: View {
                                         .font(.app(size: 12, weight: .medium))
                                 }
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 32)
+                                .frame(height: Fonts.h(32))
                                 .background(
                                     FlatMatTheme.fillHover,
                                     in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -2129,7 +2182,7 @@ private struct TrailerPlayerOverlay: View {
                                 .font(.app(size: 12, weight: .medium))
                         }
                         .padding(.horizontal, 10)
-                        .frame(height: 28)
+                        .frame(height: Fonts.h(28))
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -2145,7 +2198,7 @@ private struct TrailerPlayerOverlay: View {
                             .font(.app(size: 12, weight: .medium))
                     }
                     .padding(.horizontal, 12)
-                    .frame(height: 28)
+                    .frame(height: Fonts.h(28))
                     .background(FlatMatTheme.fillSelected, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -2153,7 +2206,7 @@ private struct TrailerPlayerOverlay: View {
             }
             .padding(.horizontal, 14)
             .padding(.top, 8)
-            .frame(height: 54)
+            .frame(height: Fonts.h(54))
             .background(FlatMatTheme.solidBg)
 
             Rectangle()
@@ -2326,7 +2379,7 @@ private struct MkvConverterSheet: View {
                 Button(L10n.t("action.close", vm.appLanguage)) { dismiss() }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 12)
-                    .frame(height: 28)
+                    .frame(height: Fonts.h(28))
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             .padding(16)
@@ -2384,7 +2437,7 @@ private struct MkvConverterSheet: View {
                         .buttonStyle(.plain)
                         .font(.app(size: 11.5, weight: .medium))
                         .padding(.horizontal, 8)
-                        .frame(height: 24)
+                        .frame(height: Fonts.h(24))
                         .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
                     Button(L10n.t("mkv.choose", vm.appLanguage)) {
@@ -2393,7 +2446,7 @@ private struct MkvConverterSheet: View {
                     .buttonStyle(.plain)
                     .font(.app(size: 11.5, weight: .medium))
                     .padding(.horizontal, 10)
-                    .frame(height: 24)
+                    .frame(height: Fonts.h(24))
                     .background(FlatMatTheme.fillHover, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                 }
 
@@ -2439,7 +2492,7 @@ private struct MkvConverterSheet: View {
                                     .font(.app(size: 11.5, weight: .medium))
                             }
                             .padding(.horizontal, 10)
-                            .frame(height: 26)
+                            .frame(height: Fonts.h(26))
                             .background(FlatMatTheme.fillSelected, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -2519,7 +2572,7 @@ private struct MkvConverterSheet: View {
                             .font(.app(size: 12.5, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
-                            .frame(height: 32)
+                            .frame(height: Fonts.h(32))
                             .background(FlatMatTheme.danger, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -2531,7 +2584,7 @@ private struct MkvConverterSheet: View {
                             .font(.app(size: 12.5, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 18)
-                            .frame(height: 32)
+                            .frame(height: Fonts.h(32))
                             .background(
                                 pendingCount > 0 ? FlatMatTheme.accent : FlatMatTheme.fillSelected,
                                 in: RoundedRectangle(cornerRadius: 7, style: .continuous)

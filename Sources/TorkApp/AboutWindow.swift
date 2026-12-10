@@ -18,15 +18,17 @@ enum AboutWindow {
     private static var window: NSWindow?
     private static var windowLanguage: AppLanguage?
     private static var windowLegible = false
+    private static var windowScale = 1.0
     private static let sideMargin: CGFloat = 28
     private static let textWidth: CGFloat = 300
 
     static func show(_ lang: AppLanguage, appearance: AppAppearance) {
-        if window == nil || windowLanguage != lang || windowLegible != Fonts.legible {
+        if window == nil || windowLanguage != lang || windowLegible != Fonts.legible || windowScale != Fonts.scale {
             window?.close()
             window = makeWindow(lang)
             windowLanguage = lang
             windowLegible = Fonts.legible
+            windowScale = Fonts.scale
         }
         guard let window else { return }
         window.appearance = appearance.nsAppearance

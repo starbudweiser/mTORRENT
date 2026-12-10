@@ -37,13 +37,14 @@ struct TorkApp: App {
     var body: some Scene {
         WindowGroup(AppEnvironment.name) {
             ContentView(vm: viewModel).tint(FlatMatTheme.accent)
-                .appFont(viewModel.legibleFont)
+                .appFont(viewModel.legibleFont, viewModel.textScale)
                 .frame(minWidth: 1020, minHeight: 640)
                 .background(WindowConfigurator())
                 .preferredColorScheme(viewModel.appearance.colorScheme)
                 .onAppear {
                     Updater.shared.isBusy = { [model = viewModel] in model.hasActiveWork }
                     Updater.shared.start()
+                    viewModel.startAutomation()
                     appDelegate.onOpenURLs = { urls in
                         for url in urls {
                             viewModel.handleIncomingURL(url)

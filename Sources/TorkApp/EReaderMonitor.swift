@@ -28,6 +28,7 @@ final class EReaderMonitor {
     var isSending: Bool = false
     var sendError: String?
     var lastSentURL: URL?
+    @ObservationIgnored var onDeviceChange: (() -> Void)?
 
     private var mountObserver: NSObjectProtocol?
     private var unmountObserver: NSObjectProtocol?
@@ -57,7 +58,9 @@ final class EReaderMonitor {
     }
 
     func refresh() {
+        let previous = device
         device = Self.detectKobo()
+        if device != nil, previous == nil { onDeviceChange?() }
     }
 
     func chooseCustomDestination() {

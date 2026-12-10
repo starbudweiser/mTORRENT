@@ -38,6 +38,8 @@ public struct PirateBayProvider: TorrentProvider {
     public static let macGameCategories = "402"
     public static let bookCategories = "601,602"
 
+    public static let androidCategories = "306,408"
+
     public static func categories(for scope: SearchScope) -> String? {
         switch scope {
         case .all: return nil
@@ -47,12 +49,13 @@ public struct PirateBayProvider: TorrentProvider {
         case .pcGames: return pcGameCategories
         case .macGames: return macGameCategories
         case .books: return bookCategories
+        case .android: return androidCategories
         }
     }
 
     public func supports(scope: SearchScope) -> Bool {
         switch scope {
-        case .all, .movies, .series, .documentaries, .tvShows:
+        case .all, .movies, .series, .documentaries, .tvShows, .android:
             return true
         case .pcGames, .macGames, .books:
             return false
@@ -110,6 +113,7 @@ public struct PirateBayProvider: TorrentProvider {
             case .pcGames: path = "precompiled/data_top100_401.json"
             case .macGames: path = "precompiled/data_top100_402.json"
             case .books: path = "precompiled/data_top100_600.json"
+            case .android: path = "precompiled/data_top100_306.json"
             }
             return URL(string: "\(cleanBase)/\(path)")
         }

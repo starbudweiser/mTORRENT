@@ -47,6 +47,7 @@ public struct KnabenProvider: TorrentProvider {
         case .pcGames: return [4001000]
         case .macGames: return [4003000]
         case .books: return [9000000, 1003000]
+        case .android: return [8001000]
         }
     }
 
@@ -69,7 +70,7 @@ public struct KnabenProvider: TorrentProvider {
         var effectiveQuery = trimmed
         let effectiveCategories: [Int]?
         if trimmed.isEmpty {
-            effectiveQuery = scope == .macGames ? "game" : "*"
+            effectiveQuery = scope == .macGames ? "game" : (scope == .android ? "apk" : "*")
             effectiveCategories = scope == .all ? Self.browseAllCategories : Self.categoryIDs(for: scope)
         } else {
             if scope == .macGames && !effectiveQuery.lowercased().contains("mac") {

@@ -7,6 +7,10 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
     case tpb = "tpb"
     case yts = "yts"
     case nyaa = "nyaa"
+    case torrentCSV = "torrentcsv"
+    case theRARBG = "therarbg"
+    case bitSearch = "bitsearch"
+    case torrentDownloads = "torrentdownloads"
 
     public var id: String { rawValue }
 
@@ -17,6 +21,10 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
         case .tpb: return "TPB"
         case .yts: return "YTS"
         case .nyaa: return "Nyaa"
+        case .torrentCSV: return "TorrentCSV"
+        case .theRARBG: return "TheRARBG"
+        case .bitSearch: return "BitSearch"
+        case .torrentDownloads: return "TorrentDL"
         }
     }
 
@@ -27,11 +35,13 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
         case .torrent9:
             return [.all, .movies, .series, .documentaries, .tvShows, .pcGames, .books]
         case .tpb:
-            return [.all, .movies, .series, .documentaries, .tvShows]
+            return [.all, .movies, .series, .documentaries, .tvShows, .android]
         case .yts:
             return [.all, .movies]
         case .nyaa:
             return [.all, .books]
+        case .torrentCSV, .theRARBG, .bitSearch, .torrentDownloads:
+            return [.android]
         }
     }
 }
@@ -50,7 +60,11 @@ public struct Aggregator: Sendable {
             Torrent9Provider(client: client),
             PirateBayProvider(client: client),
             YTSProvider(client: client),
-            NyaaProvider(client: client)
+            NyaaProvider(client: client),
+            TorrentCSVProvider(client: client),
+            TheRARBGProvider(client: client),
+            BitSearchProvider(client: client),
+            TorrentDownloadsProvider(client: client)
         ]
     }
 
@@ -173,7 +187,7 @@ public struct Aggregator: Sendable {
             let range = NSRange(title.startIndex..<title.endIndex, in: title)
 
             switch scope {
-            case .all:
+            case .all, .android:
                 return true
             case .movies:
                 return episodeRegex.firstMatch(in: title, range: range) == nil

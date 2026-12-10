@@ -23,6 +23,43 @@ final class TransmissionEngine {
     var lastError: String?
     var showDownloadsSheet: Bool = false
 
+    /// Appelé quand un téléchargement suivi pendant cette session se termine.
+    var onCompleted: ((TransmissionTorrent) -> Void)?
+    private var downloading: Set<String> = []
+    private var awakeActivity: NSObjectProtocol?
+
+    var limits: TransferLimits = TransmissionEngine.savedLimits() {
+        didSet {
+            guard limits != oldValue else { return }
+            let defaults = UserDefaults.standard
+            defaults.set(limits.downKBs, forKey: "limits.down")
+            defaults.set(limits.upKBs, forKey: "limits.up")
+            defaults.set(limits.seedRatio, forKey: "limits.ratio")
+            defaults.set(limits.idleMinutes, forKey: "limits.idle")
+            let value = limits
+            Task { try? await rpc.apply(value) }
+        }
+    }
+
+    private static func savedLimits() -> TransferLimits {
+        let defaults = UserDefaults.standard
+        return TransferLimits(
+            downKBs: defaults.integer(forKey: "limits.down"),
+            upKBs: defaults.integer(forKey: "limits.up"),
+            seedRatio: defaults.object(forKey: "limits.ratio") as? Double ?? -1,
+            idleMinutes: defaults.integer(forKey: "limits.idle")
+        )
+    }
+
+    /// Espace libre sur le disque de destination, nil s'il est inconnu.
+    var freeSpace: Int64? {
+        var url = URL(fileURLWithPath: downloadDirectory)
+        while !FileManager.default.fileExists(atPath: url.path), url.path != "/" { url.deleteLastPathComponent() }
+        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        let important = values?.volumeAvailableCapacityForImportantUsage ?? 0
+        return important > 0 ? important : values?.volumeAvailableCapacity.map(Int64.init)
+    }
+
     var downloadDirectory: String {
         didSet {
             UserDefaults.standard.set(downloadDirectory, forKey: "transmission.downloadDir")
@@ -74,6 +111,7 @@ final class TransmissionEngine {
                 daemonProcess = nil
             } else {
                 isRunning = true
+                try? await rpc.apply(limits)
                 return true
             }
         }
@@ -127,6 +165,7 @@ final class TransmissionEngine {
             try? await Task.sleep(for: .milliseconds(150))
             if await rpc.ping() {
                 isRunning = true
+                try? await rpc.apply(limits)
                 return true
             }
         }
@@ -140,6 +179,10 @@ final class TransmissionEngine {
         do {
             _ = try await rpc.addTorrent(magnet: magnet, downloadDir: downloadDirectory)
             let key = Magnet.extractInfoHash(from: magnet) ?? magnet
+            // Un petit fichier peut finir avant le premier relevé.
+            if !torrents.contains(where: { $0.hashString.lowercased() == key.lowercased() && $0.percentDone >= 1 }) {
+                downloading.insert(key.lowercased())
+            }
             upsertSavedDownload(
                 SavedDownloadEntry(
                     id: key.lowercased(),
@@ -198,9 +241,66 @@ final class TransmissionEngine {
             torrents = list.sorted { $0.id > $1.id }
             isRunning = true
             lastError = nil
+            trackProgress()
         } catch {
             if daemonProcess?.isRunning != true {
                 isRunning = false
+            }
+        }
+    }
+
+    /// Fins de téléchargement et maintien en éveil.
+    private func trackProgress() {
+        for torrent in torrents {
+            if torrent.percentDone < 1, torrent.status == .download || torrent.status == .downloadWait {
+                downloading.insert(torrent.hashString)
+            } else if torrent.percentDone >= 1, downloading.remove(torrent.hashString) != nil {
+                onCompleted?(torrent)
+            }
+        }
+        let busy = torrents.contains { $0.status == .download }
+        if busy, awakeActivity == nil {
+            awakeActivity = ProcessInfo.processInfo.beginActivity(options: .idleSystemSleepDisabled, reason: "mTORRENT download")
+        } else if !busy, let activity = awakeActivity {
+            ProcessInfo.processInfo.endActivity(activity)
+            awakeActivity = nil
+        }
+    }
+
+    func files(of torrent: TransmissionTorrent) async -> [TorrentFile] {
+        (try? await rpc.files(id: torrent.id)) ?? []
+    }
+
+    func setFiles(_ files: [TorrentFile], of torrent: TransmissionTorrent) {
+        Task {
+            do {
+                try await rpc.setWanted(
+                    id: torrent.id,
+                    wanted: files.filter(\.wanted).map(\.id),
+                    unwanted: files.filter { !$0.wanted }.map(\.id)
+                )
+                await refresh()
+                startPollingIfNeeded()
+            } catch {
+                lastError = error.localizedDescription
+            }
+        }
+    }
+
+    /// Retire le torrent et met ses fichiers à la corbeille (récupérables).
+    func removeAndTrash(_ torrent: TransmissionTorrent) {
+        removeSavedDownload(hashOrID: torrent.hashString.lowercased())
+        Task {
+            do {
+                try await rpc.removeTorrents(ids: [torrent.id], deleteLocalData: false)
+                let target = URL(fileURLWithPath: torrent.downloadDir).appendingPathComponent(torrent.name)
+                for url in [target, target.appendingPathExtension("part")]
+                where !["", ".", ".."].contains(torrent.name) && FileManager.default.fileExists(atPath: url.path) {
+                    try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+                }
+                await refresh()
+            } catch {
+                lastError = error.localizedDescription
             }
         }
     }
@@ -418,7 +518,7 @@ final class TransmissionEngine {
         }
     }
 
-    private static func appSupportDirectory() -> URL {
+    static func appSupportDirectory() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
         return base.appendingPathComponent(AppEnvironment.supportFolder, isDirectory: true)

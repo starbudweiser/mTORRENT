@@ -10,6 +10,7 @@ public enum SearchScope: String, CaseIterable, Identifiable, Sendable {
     case pcGames = "Jeux PC"
     case macGames = "Jeux Mac"
     case books = "Livres, BD & Audio"
+    case android = "Android (APK)"
 
     public var id: String { rawValue }
 }

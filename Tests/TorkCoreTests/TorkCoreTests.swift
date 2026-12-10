@@ -500,3 +500,36 @@ struct TorkCoreTests {
     }
     #expect(CoreL10n.t("book.page", lang: "es", 3) == "Página 3")
 }
+
+@Test func androidSectionKeepsOnlyAndroidPackages() throws {
+    #expect(AndroidFilter.matches("Game_v1 (apk+obb)"))
+    #expect(AndroidFilter.matches("Foo_Android_2.0"))
+    #expect(!AndroidFilter.matches("APKH-200 video"))
+    let csv = #"{"torrents":[{"infohash":"b49010294e6c6ab8a6d7213b33d3a8dafc5d761a","name":"App APK","size_bytes":10,"seeders":3,"leechers":1}]}"#
+    #expect(try TorrentCSVProvider.decode(Data(csv.utf8)).first?.seeders == 3)
+    let feed = "<rss><channel><item><title>X apk</title><size>5</size><seeders>2</seeders><info_hash>88fe3e5c41fed443045b987e25fdc7dd264c6e4d</info_hash></item></channel></rss>"
+    #expect(try TorrentDownloadsProvider.decode(Data(feed.utf8)).first?.sizeBytes == 5)
+}
+@Test func watchedSeriesReportsEachNewEpisodeOnce() {
+    func item(_ title: String, _ hash: String, _ seeders: Int) -> TorrentResult {
+        TorrentResult(title: title, infoHash: hash, magnet: "magnet:?xt=urn:btih:\(hash)", sizeBytes: 1, seeders: seeders, leechers: 0, source: "t")
+    }
+    #expect(WatchMatcher.episodeKey("Show.S02E05.1080p") == "s02e05")
+    #expect(WatchMatcher.episodeKey("Show 2x05 720p") == "s02e05")
+    #expect(WatchMatcher.episodeKey("Movie 1920x1080") == nil)
+    var watch = SavedWatch(query: "my show", scope: .series, languages: [], quality: "Tous")
+    watch.seen = ["s01e01"]
+    let found = WatchMatcher.newItems([
+        item("My.Show.S01E01", "a", 9), item("My.Show.S01E02.720p", "b", 3), item("My.Show.S01E02.1080p", "c", 8),
+        item("My.Show.Season.1", "d", 50), item("Other.S01E03", "e", 5), item("My.Show.S01E04", "f", 0)
+    ], watch: watch)
+    #expect(found.map(\.key) == ["s01e02"])
+    #expect(found.first?.result.infoHash == "c")
+}
+
+@Test func transmissionFilesAreParsed() async {
+    let payload: [String: Any] = ["arguments": ["torrents": [["files": [["name": "a.mkv", "length": 10], ["name": "s.mkv", "length": 1]], "wanted": [1, 0]]]]]
+    let files = TransmissionRPCClient.parseFiles(payload)
+    #expect(files.map(\.wanted) == [true, false])
+    #expect(files.first?.length == 10)
+}

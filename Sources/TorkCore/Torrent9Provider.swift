@@ -53,6 +53,8 @@ public struct Torrent9Provider: TorrentProvider {
         let categoryKind: String?
     }
 
+    public func supports(scope: SearchScope) -> Bool { scope != .android }
+
     public func search(query: String) async throws -> [TorrentResult] {
         try await search(query: query, scope: .all, page: 1)
     }
@@ -172,7 +174,7 @@ public struct Torrent9Provider: TorrentProvider {
             case .series: path = "torrents_series.html\(pageSuffix)"
             case .documentaries: path = "search_torrent/documentaire.html,trie-seeds-d\(pageSuffix)"
             case .tvShows: path = "search_torrent/emission.html,trie-seeds-d\(pageSuffix)"
-            case .pcGames, .macGames: path = "torrents_jeux-pc.html\(pageSuffix)"
+            case .pcGames, .macGames, .android: path = "torrents_jeux-pc.html\(pageSuffix)"
             case .books: path = "torrents_ebook.html\(pageSuffix)"
             }
             return URL(string: "\(cleanBase)/\(path)")
@@ -271,6 +273,8 @@ public struct Torrent9Provider: TorrentProvider {
             return kind == "game" && title.lowercased().contains("mac")
         case .books:
             return kind == "ebook" || kind == "audio"
+        case .android:
+            return false
         }
     }
 
