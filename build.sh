@@ -13,7 +13,7 @@ else
   APP_NAME="mTORRENT"; BUNDLE_ID="fr.stephan.mtorrent"
   APP_DEST="${APP_DEST:-$HOME/Applications/Applications Personnelles/mTORRENT.app}"
 fi
-VERSION="${VERSION:-1.0.2}"
+VERSION="${VERSION:-1.1.0}"
 TOOLS="/Volumes/OWC 6To/TAF/DEV/_TOOLS"
 
 mkdir -p "$CACHE_DIR"
@@ -82,7 +82,7 @@ cat > "$APP_DEST/Contents/Info.plist" <<'PLIST'
 	<key>CFBundleShortVersionString</key>
 	<string>__VERSION__</string>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>fr</string>
