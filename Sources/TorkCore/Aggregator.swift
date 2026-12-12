@@ -11,6 +11,7 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
     case theRARBG = "therarbg"
     case bitSearch = "bitsearch"
     case torrentDownloads = "torrentdownloads"
+    case oxTorrent = "oxtorrent"
 
     public var id: String { rawValue }
 
@@ -25,6 +26,7 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
         case .theRARBG: return "TheRARBG"
         case .bitSearch: return "BitSearch"
         case .torrentDownloads: return "TorrentDL"
+        case .oxTorrent: return "OxTorrent"
         }
     }
 
@@ -42,6 +44,8 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
             return [.all, .books]
         case .torrentCSV, .theRARBG, .bitSearch, .torrentDownloads:
             return [.android]
+        case .oxTorrent:
+            return [.books]
         }
     }
 }
@@ -64,7 +68,8 @@ public struct Aggregator: Sendable {
             TorrentCSVProvider(client: client),
             TheRARBGProvider(client: client),
             BitSearchProvider(client: client),
-            TorrentDownloadsProvider(client: client)
+            TorrentDownloadsProvider(client: client),
+            OxTorrentProvider(client: client)
         ]
     }
 
@@ -206,7 +211,7 @@ public struct Aggregator: Sendable {
             case .macGames:
                 return lower.contains("mac") || lower.contains("osx") || lower.contains("dmg") || item.category == "402"
             case .books:
-                if portal == .torrent9 || portal == .nyaa { return true }
+                if portal == .torrent9 || portal == .nyaa || portal == .oxTorrent { return true }
                 let tags = Ranker.extractTags(from: title)
                 let bookTags: Set<String> = ["EPUB", "PDF", "MOBI", "AZW3", "CBZ", "CBR", "DJVU", "MP3", "M4B", "FLAC", "Audio"]
                 if !bookTags.isDisjoint(with: tags) { return true }

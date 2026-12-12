@@ -568,3 +568,24 @@ struct TorkCoreTests {
         }
     }
 }
+
+@Test func oxTorrentParsesRowsAndMagnet() {
+    let html = """
+    <table><tbody><tr>
+    <td width="71%"><i class="Ebook"></i>  <a href="/torrent/59380/alcolix-bdfr-pdf" title="Alcolix - BDFR.pdf en Torrent">Alcolix</a></td>
+    <td>8.2 MB</td><td><img alt="seeders">7</td><td><img alt="leechers">2</td></tr></tbody></table>
+    """
+    let rows = OxTorrentProvider.parseRows(html)
+    #expect(rows.count == 1)
+    #expect(rows[0].title == "Alcolix - BDFR.pdf")
+    #expect(rows[0].path == "/torrent/59380/alcolix-bdfr-pdf")
+    #expect(rows[0].seeders == 7 && rows[0].leechers == 2)
+    #expect(OxTorrentProvider.searchURL(base: "https://x.co", query: "tintin lotus")?.absoluteString == "https://x.co/recherche/ebook/tintin%20lotus")
+    #expect(OxTorrentProvider.magnet(in: #"<a href="magnet:?xt=urn:btih:fb2eeb941b644e416f77f4f5af5559a5670f41b9&amp;tr=u">"#)?.contains("&tr=u") == true)
+}
+
+@Test(.enabled(if: ProcessInfo.processInfo.environment["MT_LIVE"] != nil)) func liveOxTorrent() async throws {
+    let found = try await OxTorrentProvider().search(query: "asterix", scope: .books)
+    print("LIVE oxtorrent", found.count, found.first?.title ?? "-")
+    #expect(!found.isEmpty)
+}

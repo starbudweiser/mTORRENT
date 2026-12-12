@@ -86,6 +86,7 @@ public enum Ranker {
         let isFrench = tags.contains("FR")
             || tags.contains("MULTI")
             || result.sources.contains("torrent9")
+            || result.sources.contains("oxtorrent")
             || hasFrenchHint
         let isEnglish = tags.contains("EN")
             || tags.contains("MULTI")
