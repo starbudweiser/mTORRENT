@@ -14,7 +14,6 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
     case oxTorrent = "oxtorrent"
     case limeTorrents = "limetorrents"
     case bt4g = "bt4g"
-    case rutor = "rutor"
 
     public var id: String { rawValue }
 
@@ -32,7 +31,6 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
         case .oxTorrent: return "OxTorrent"
         case .limeTorrents: return "LimeTorrents"
         case .bt4g: return "BT4G"
-        case .rutor: return "Rutor"
         }
     }
 
@@ -48,7 +46,7 @@ public enum PortalSource: String, CaseIterable, Identifiable, Sendable {
             return [.all, .movies]
         case .nyaa:
             return [.all, .books]
-        case .torrentCSV, .theRARBG, .bitSearch, .torrentDownloads, .limeTorrents, .bt4g, .rutor:
+        case .torrentCSV, .theRARBG, .bitSearch, .torrentDownloads, .limeTorrents, .bt4g:
             return [.android]
         case .oxTorrent:
             return [.books]
@@ -77,8 +75,7 @@ public struct Aggregator: Sendable {
             TorrentDownloadsProvider(client: client),
             OxTorrentProvider(client: client),
             LimeTorrentsProvider(client: client),
-            BT4GProvider(client: client),
-            RutorProvider(client: client)
+            BT4GProvider(client: client)
         ]
     }
 

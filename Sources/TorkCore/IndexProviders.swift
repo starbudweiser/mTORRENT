@@ -287,37 +287,3 @@ public struct BT4GProvider: TorrentProvider {
         }
     }
 }
-
-/// Rutor : portail public russe, gros fonds d'applis Android avec sources affichées.
-public struct RutorProvider: TorrentProvider {
-    public let name = "rutor"
-    private let client: HTTPClient
-    public init(client: HTTPClient = HTTPClient()) { self.client = client }
-
-    public func supports(scope: SearchScope) -> Bool { scope == .android }
-
-    public func search(query: String) async throws -> [TorrentResult] { try await search(query: query, scope: .android) }
-
-    public func search(query: String, scope: SearchScope) async throws -> [TorrentResult] {
-        // Rutor annonce « Android » dans ses titres, rarement « apk ».
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let term = AndroidFilter.matches(trimmed) ? trimmed : "\(trimmed) android".trimmingCharacters(in: .whitespaces)
-        let url = try pathURL("https://rutor.info/search/0/0/100/2/", term)
-        let html = String(decoding: try await client.getData(from: url), as: UTF8.self)
-        return AndroidFilter.apply(Self.decode(html), scope: scope)
-    }
-
-    static func decode(_ html: String) -> [TorrentResult] {
-        captures(#"<tr class="(?:gai|tum)">(.*?)</tr>"#, html).compactMap { row in
-            let body = row[1]
-            let size = captures(#"<td align="right">([\d.]+)&nbsp;([KMGT]?B)</td>"#, body).first
-            return providerResult(
-                title: unescaped(captures(#"<a href="/torrent/\d+/[^"]*">(.*?)</a>"#, body).first?[1] ?? ""),
-                hash: captures(#"urn:btih:([0-9a-fA-F]{40})"#, body).first?[1] ?? "",
-                size: size.map { Magnet.parseHumanSize("\($0[1]) \($0[2])") } ?? 0,
-                seeders: Int(captures(#"class="green">.*?&nbsp;(\d+)</span>"#, body).first?[1] ?? "") ?? 0,
-                leechers: Int(captures(#"class="red">&nbsp;(\d+)</span>"#, body).first?[1] ?? "") ?? 0,
-                source: "rutor")
-        }
-    }
-}
