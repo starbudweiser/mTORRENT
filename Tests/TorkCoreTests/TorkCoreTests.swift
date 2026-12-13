@@ -589,3 +589,23 @@ struct TorkCoreTests {
     print("LIVE oxtorrent", found.count, found.first?.title ?? "-")
     #expect(!found.isEmpty)
 }
+
+@Test func androidPortalsDecode() {
+    let hash = "D59C998A5A176BBE551A23D6E9C42BBB91FA0511"
+    let lime = LimeTorrentsProvider.decode("<item><title>Reader Apk</title><size>39116573</size><description>Seeds: 3 , Leechers 1</description><enclosure url=\"https://itorrents.net/torrent/\(hash).torrent?title=x\" /></item>")
+    #expect(lime.first?.seeders == 3 && lime.first?.sizeBytes == 39116573)
+    let bt = BT4GProvider.decode("<item><title>app apk</title><link>magnet:?xt=urn:btih:\(hash)&amp;dn=x</link><description><![CDATA[app<br>203.94MB<br>Application]]></description></item>")
+    #expect(bt.first?.sizeBytes ?? 0 > 200_000_000)
+    let rutor = RutorProvider.decode("<tr class=\"gai\"><td><a href=\"magnet:?xt=urn:btih:\(hash)&dn=r\">M</a><a href=\"/torrent/7/mx-android\">MX Android </a></td> <td align=\"right\">71.06&nbsp;MB</td><td><span class=\"green\"><img alt=\"S\" />&nbsp;4</span> <span class=\"red\">&nbsp;2</span></td></tr>")
+    #expect(rutor.first?.title == "MX Android")
+    #expect(rutor.first?.seeders == 4 && rutor.first?.leechers == 2)
+    #expect(rutor.first?.sizeBytes ?? 0 > 70_000_000)
+}
+
+@Test(.enabled(if: ProcessInfo.processInfo.environment["MT_LIVE"] != nil)) func liveAndroidPortals() async throws {
+    for provider in [LimeTorrentsProvider(), BT4GProvider(), RutorProvider()] as [any TorrentProvider] {
+        let found = try await provider.search(query: "player", scope: .android)
+        print("LIVE", provider.name, found.count, found.first?.title ?? "-", found.first?.seeders ?? 0)
+        #expect(!found.isEmpty)
+    }
+}
