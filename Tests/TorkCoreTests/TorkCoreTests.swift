@@ -605,3 +605,11 @@ struct TorkCoreTests {
         #expect(!found.isEmpty)
     }
 }
+
+@Test func torrentCSVStripsPunctuation() {
+    #expect(TorrentCSVProvider.clean("Astérix & Obélix : apk") == "Astérix Obélix apk")
+}
+
+@Test(.enabled(if: ProcessInfo.processInfo.environment["MT_LIVE"] != nil)) func liveTorrentCSVPunctuation() async throws {
+    _ = try await TorrentCSVProvider().search(query: "asterix & obelix : apk", scope: .android)
+}

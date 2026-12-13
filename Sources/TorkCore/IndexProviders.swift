@@ -50,10 +50,15 @@ public struct TorrentCSVProvider: TorrentProvider {
     public func search(query: String) async throws -> [TorrentResult] { try await search(query: query, scope: .all) }
 
     public func search(query: String, scope: SearchScope) async throws -> [TorrentResult] {
-        let term = effectiveQuery(query, scope: scope)
-        guard !term.isEmpty else { return [] }
+        let term = Self.clean(effectiveQuery(query, scope: scope))
+        guard term.count > 1 else { return [] }
         let url = try queryURL("https://torrents-csv.com/service/search", ["q": term, "size": "40"])
         return AndroidFilter.apply(try Self.decode(await client.getData(from: url)), scope: scope)
+    }
+
+    /// Son moteur répond HTTP 500 à la ponctuation (« & », « : ») : on n'envoie que lettres et chiffres.
+    static func clean(_ term: String) -> String {
+        term.split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
     }
 
     static func decode(_ data: Data) throws -> [TorrentResult] {
