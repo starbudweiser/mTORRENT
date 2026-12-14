@@ -14,6 +14,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Fermer la fenêtre ne quitte pas : les téléchargements continuent, le Dock la rouvre.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
     func flushPendingURLs() -> [URL] {
         let urls = pendingURLs
         pendingURLs.removeAll()
@@ -35,7 +38,8 @@ struct TorkApp: App {
     }
 
     var body: some Scene {
-        WindowGroup(AppEnvironment.name) {
+        // Une seule fenêtre : avec WindowGroup, chaque magnet ou fichier .torrent ouvert en créait une autre.
+        Window(AppEnvironment.name, id: "main") {
             ContentView(vm: viewModel).tint(FlatMatTheme.accent)
                 .appFont(viewModel.legibleFont, viewModel.textScale)
                 .frame(minWidth: 1020, minHeight: 640)
@@ -58,7 +62,6 @@ struct TorkApp: App {
                     viewModel.handleIncomingURL(url)
                 }
         }
-        .handlesExternalEvents(matching: ["*"])
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 700)
         .commands {

@@ -77,6 +77,8 @@ cat > "$APP_DEST/Contents/Info.plist" <<'PLIST'
 	<string>__NAME__</string>
 	<key>CFBundleDisplayName</key>
 	<string>__NAME__</string>
+	<key>LSMultipleInstancesProhibited</key>
+	<true/>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
