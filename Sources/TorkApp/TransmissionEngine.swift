@@ -27,6 +27,7 @@ final class TransmissionEngine {
     var onCompleted: ((TransmissionTorrent) -> Void)?
     private var downloading: Set<String> = []
     @ObservationIgnored private var videoTorrents: Set<String> = []
+    @ObservationIgnored private var bookVerdicts: [String: Bool] = [:]
     private var awakeActivity: NSObjectProtocol?
 
     var limits: TransferLimits = TransmissionEngine.savedLimits() {
@@ -283,6 +284,38 @@ final class TransmissionEngine {
         }
         if found { videoTorrents.insert(torrent.hashString) }
         return found
+    }
+
+    private static let bookExtensions: Set<String> = [
+        "pdf", "mobi", "azw3", "azw", "djvu", "fb2", "lit", "cbz", "cbr", "cb7", "cbt", "docx", "doc", "rtf"
+    ]
+
+    /// Livre ou BD : au moins la moitié du poids téléchargé. Un jeu qui embarque un manuel PDF n'en est pas un.
+    /// Le verdict est mémorisé : il n'est demandé qu'une fois le téléchargement terminé.
+    func hasBook(_ torrent: TransmissionTorrent) -> Bool {
+        if let known = bookVerdicts[torrent.hashString] { return known }
+        let target = URL(fileURLWithPath: torrent.downloadDir).appendingPathComponent(torrent.name)
+        var books: Int64 = 0
+        var total: Int64 = 0
+        func add(_ url: URL, _ size: Int64) {
+            total += size
+            if Self.bookExtensions.contains(url.pathExtension.lowercased()) { books += size }
+        }
+        var isFolder: ObjCBool = false
+        if FileManager.default.fileExists(atPath: target.path, isDirectory: &isFolder) {
+            if isFolder.boolValue {
+                if let all = FileManager.default.enumerator(at: target, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
+                    for case let url as URL in all {
+                        add(url, Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0))
+                    }
+                }
+            } else {
+                add(target, Int64((try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0))
+            }
+        }
+        let verdict = total > 0 && books * 2 >= total
+        bookVerdicts[torrent.hashString] = verdict
+        return verdict
     }
 
     func files(of torrent: TransmissionTorrent) async -> [TorrentFile] {

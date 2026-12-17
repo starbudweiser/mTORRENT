@@ -1313,7 +1313,7 @@ private struct DownloadsDrawer: View {
                 Spacer()
 
                 HStack(spacing: 6) {
-                    if torrent.percentDone >= 1.0 {
+                    if torrent.percentDone >= 1.0, engine.hasBook(torrent) {
                         Button {
                             let target = URL(fileURLWithPath: torrent.downloadDir).appendingPathComponent(torrent.name)
                             onConvert(target)
@@ -1424,7 +1424,7 @@ private struct DownloadsDrawer: View {
         .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .contextMenu {
             let target = URL(fileURLWithPath: torrent.downloadDir).appendingPathComponent(torrent.name)
-            if torrent.percentDone >= 1.0 {
+            if torrent.percentDone >= 1.0, engine.hasBook(torrent) {
                 Button(L10n.t("dl.convertEpub", language)) {
                     onConvert(target)
                 }
