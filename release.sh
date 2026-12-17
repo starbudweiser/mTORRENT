@@ -3,7 +3,7 @@
 # Usage : VERSION=x.y.z ./release.sh [notes]
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${VERSION:-1.2.4}"
+VERSION="${VERSION:-1.2.5}"
 TAG="v$VERSION"
 DIST="$PWD/dist"
 NOTES="${1:-mTORRENT $VERSION}"
