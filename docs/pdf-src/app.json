@@ -1,0 +1,15 @@
+{
+  "nom": "mTORRENT",
+  "lettre": 0,
+  "accent": "#17788c",
+  "version": "1.2.5",
+  "date": ["25 décembre 2026", "December 25, 2026"],
+  "collection": "DESKTOP MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code (Anthropic)",
+  "licence": "MIT",
+  "depot": "github.com/starbudweiser/mTORRENT",
+  "icone": "../../assets/AppIcon-1024.png",
+  "img": "../img",
+  "sortie": "..",
+  "documents": ["guide", "presentation"]
+}
